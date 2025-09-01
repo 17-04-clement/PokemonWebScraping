@@ -49,14 +49,27 @@ def extract_description(soup):
 
 
 def extract_generation(soup):
-    # Cherche tous les spans "smw-factbox-value"
-    spans = soup.find_all("span", class_="smw-factbox-value")
-    for span in spans:
-        a = span.find("a", title=True)
-        if a and "génération" in a["title"].lower() and "/" not in a["title"]:
-            return a["title"]
-    return "Génération inconnue"
+    generations = {
+        "première": 1,
+        "deuxième": 2,
+        "troisième": 3,
+        "quatrième": 4,
+        "cinquième": 5,
+        "sixième": 6,
+        "septième": 7,
+        "huitième": 8,
+        "neuvième": 9,
+    }
 
+    catlinks = soup.find("div", id="mw-normal-catlinks")
+    if catlinks:
+        for a in catlinks.find_all("a", title=True):
+            if "génération" in a["title"].lower():
+                text = a.get_text(strip=True).lower()
+                for mot, num in generations.items():
+                    if mot in text:
+                        return f"Génération {num}"
+    return "Génération inconnue"
 
 
 def extract_weight(soup):
