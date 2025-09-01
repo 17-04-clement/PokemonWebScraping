@@ -1,6 +1,6 @@
-# 🐾 Projet Pokédex Kanto – 151 Pokémon (Utilisation du site Poképédia avec PostgreSQL)
+# 🐾 Projet Pokédex – Pokémon (Utilisation du site Poképédia avec PostgreSQL)
 
-Bienvenue dans mon projet personnel autour des 151 premiers Pokémon de Kanto !  
+Bienvenue dans mon projet personnel autour des Pokémon !  
 Ici, pas de combat d’arène (quoique...), mais de la **donnée**, de la **base de données**, du **scraping**, et surtout… de la **passion**. 😎
 
 ## 📁 Arborescence du projet
