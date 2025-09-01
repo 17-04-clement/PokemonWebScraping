@@ -8,8 +8,10 @@ Ici, pas de combat d’arène (quoique...), mais de la **donnée**, de la **base
 ```
 . PokemonHTML
 |       +-- data
-|           +-- pokedex.csv                 # Fichier CSV contenant les données des 151 Pokémon
-|       +-- main.py                         # Script principal (ex. scraping, traitement)
+|           +-- pokedex1g.csv               # Fichier CSV contenant les données des 151 Pokémon de la 1G
+            +-- pokedex2g.csv               # Fichier CSV contenant les données des 100 Pokémon de la 2G
+|       +-- main.py                         # Script Scraping principal pour la 1G
+        +-- main2.py                        # Script Scraping principal pour la 2G
 |       +-- utils.py                        # Fonctions utilitaires (ex: nettoyage, formattage)
 |       +-- connectionDB&InsertPokemon.py   # Script de connexion à PostgreSQL + insertion des données
 |       +-- requierement.txt                # Modules nécessaires pour exécuter le projet
@@ -20,16 +22,21 @@ Ici, pas de combat d’arène (quoique...), mais de la **donnée**, de la **base
 
 ## 🧪 Objectifs du projet
 
-- Récupérer des informations des 151 Pokémon via **web scraping** (depuis Poképédia).
+- Récupérer des informations des Pokémon via **web scraping** (depuis Poképédia).
 - Structurer les données sous forme de fichier CSV.
 - Insérer ces données dans une **base PostgreSQL** (via Docker).
 - Créer un socle de données exploitable pour des projets futurs 🔥
+
+- ### Mise à jour :
+    - Récupérer les 151 Pokémon de la 1ère Génération (Fait le 01/05/2025)
+    - Récupérer les 100 Pokémon de la 2ème Génération (Fait Le 01/09/2025)
+    - à venir pour le reste...
 
 ---
 
 ## 💾 Technologies utilisées
 
-- **Python 3.11**
+- **Python 3.12**
 - **psycopg2** (pour la connexion à PostgreSQL)
 - **csv**, **requests**, **BeautifulSoup** (pour le scraping et le traitement de données)
 - **Docker** (pour la base PostgreSQL en local)
@@ -38,7 +45,7 @@ Ici, pas de combat d’arène (quoique...), mais de la **donnée**, de la **base
 
 ## 🐍 Installation des dépendances
 
-Dans ton environnement virtuel ou global :
+Dans l'environnement virtuel ou global :
 
 ```bash
 pip install -r requierement.txt
@@ -46,10 +53,11 @@ pip install -r requierement.txt
 
 ## 🚀 Comment lancer le projet
 Remplir le CSV :
-Le fichier main.py génère les données des Pokémon et les place dans data/pokedex.csv.
+Le fichier main.py génère les données des Pokémon de la 1G et les place dans data/pokedex1g.csv.
+Le fichier main2.py génère les données des Pokémon de la 2G et les place dans data/pokedex2g.csv.
 
 Insérer dans la base PostgreSQL :
-Le fichier connectionDB&InsertPokemon.py lit le CSV et insère les données dans la base :
+Le fichier connectionDB&InsertPokemon.py lit le CSV et insère les données du fichier csv choisi dans la base :
 
 ```bash
 python connectionDB&InsertPokemon.py
