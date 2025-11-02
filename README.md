@@ -2,10 +2,6 @@
 ![Scraping](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-success)
 ![Database](https://img.shields.io/badge/PostgreSQL-Docker-informational)
 ![Status](https://img.shields.io/badge/Progress-Gen%204%20on%20going-yellow)
-![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
-![Scraping](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-success)
-![Database](https://img.shields.io/badge/PostgreSQL-Docker-informational)
-![Status](https://img.shields.io/badge/Progress-Gen%204%20on%20going-yellow)
 
 # 🐾 Projet Pokédex – Pokémon (Utilisation du site Poképédia avec PostgreSQL)
 
@@ -19,30 +15,34 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - Un éditeur de code (VS Code recommandé)
 - Une connexion internet stable (pour le scraping)
 
-## 📁 Arborescence du projet (proposition)
+## 📁 Arborescence du projet
 
 ```
-PokemonHTML/
-├── data/
-│   ├── pokedex1g.csv
-│   ├── pokedex2g.csv
-│   └── pokedex3g.csv
-├── src/
-│   ├── mains/
-│   │   ├── main1.py
-│   │   ├── main2.py
-│   │   └── main3.py
-│   └── utils.py
-├── db/
-│   ├── insert_pokemon_1g.py
-│   ├── insert_pokemon_2g.py
-│   └── insert_pokemon_3g.py
-├── project_info/
-│   ├── requirements.txt
-│   └── LICENSE
-├── .gitignore
-└── README.md
+📁 PokemonHTML
+ ├── data/
+ │   ├── pokedex1g.csv
+ │   ├── pokedex2g.csv
+ │   ├── pokedex3g.csv
+ ├── db/
+ │   ├── insert_pokemon1G.py
+ │   ├── insert_pokemon1G.py
+ │   ├── insert_pokemon1G.py
+ ├── src/
+ │   ├── mains
+ │       ├── main1.py
+ │       ├── main2.py
+ │       ├── main3.py
+ │   ├── utils.py
+ ├── .gitignore
+ ├── LICENSE
+ ├── README.md
+ └── requirements.txt
 ```
+
+---
+
+## 🧪 Objectifs du projet
+
 - Récupérer des informations des Pokémon via **web scraping** (depuis Poképédia).
 - Structurer les données sous forme de fichier CSV.
 - Insérer ces données dans une **base PostgreSQL** (via Docker).
@@ -119,10 +119,10 @@ Pikachu,Électrik,Génération 1,6.0 kg,0.4 m,Pokémon Souris,"Statik, Paratonne
 1. Générer les fichiers CSV (dans l'ordre recommandé) :
 
 ```bash
-# Générer les fichiers CSV (scraping)
-python src/mains/main1.py    # Génère les données de la 1G
-python src/mains/main2.py    # Génère les données de la 2G
-python src/mains/main3.py    # Génère les données de la 3G
+# Exécution recommandée (utiliser le module pour que les imports de package fonctionnent proprement)
+python -m src.mains.main1    # Génère les données de la 1G
+python -m src.mains.main2    # Génère les données de la 2G
+python -m src.mains.main3    # Génère les données de la 3G
 ```
 
 2. Vérifier que la base PostgreSQL est lancée (voir section Docker)
@@ -130,7 +130,7 @@ python src/mains/main3.py    # Génère les données de la 3G
 3. Insérer les données dans PostgreSQL :
 
 ```bash
-# Insérer les données dans PostgreSQL (exemples)
+# Exemples d'insertion (scripts situés dans le dossier db/)
 python db/insert_pokemon_1g.py data/pokedex1g.csv
 python db/insert_pokemon_2g.py data/pokedex2g.csv
 python db/insert_pokemon_3g.py data/pokedex3g.csv
