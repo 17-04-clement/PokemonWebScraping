@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import time
 import random
+import re
 
 HEADERS = {
     "User-Agent": "Clément/1.0 (Projet perso, étudiant, pas méchant, juste pour le fun !)",
@@ -13,11 +14,10 @@ TYPES_POKEMON = [
     "Spectre", "Ténèbres", "Vol"
 ]
 
-import re
-
 def clean_text(text):
     # Remplace les espaces insécables et autres caractères chelous
     text = text.replace("\u202f", " ").replace("\xa0", " ")
+    text = text.replace("²", " ")  # Supprimer les caractères superflus
     # Supprime les espaces multiples
     text = re.sub(r'\s+', ' ', text)
     return text.strip()
@@ -54,6 +54,7 @@ def extract_generation(soup):
         "deuxième": 2,
         "troisième": 3,
         "quatrième": 4,
+        "quatrième": 4,
         "cinquième": 5,
         "sixième": 6,
         "septième": 7,
@@ -80,7 +81,8 @@ def extract_weight(soup):
         if header and 'Poids' in header.text:
             poids_td = ligne.find('td')
             if poids_td:
-                return poids_td.text.strip()
+                poids_td_kg = poids_td.text.split('kg')[0].strip().replace(',', '.')
+                return poids_td_kg + ' kg'
     return "Poids non trouvé"
 
 
@@ -92,7 +94,8 @@ def extract_height(soup):
         if header and 'Taille' in header.text:
             taille_td = ligne.find('td')
             if taille_td:
-                return taille_td.text.strip()
+                taille_td_m = taille_td.text.split('m')[0].strip().replace(',', '.')
+                return taille_td_m + ' m'
     return "Taille non trouvée"
 
 
@@ -107,36 +110,119 @@ def extract_category(soup):
 
 
 def extract_talents(soup):
-    # Chercher les capacités du Pokémon
     if not soup:
         return []
+
     abilities = []
-    abilities_section = soup.find('th', text='Talents') or soup.find('th', text='Talent')
+    has_hidden = False
+
+    abilities_section = soup.find('th', string=lambda t: t and 'Talent' in t)
+
+    def is_valid_ability(text: str) -> bool:
+        txt = text.lower()
+        if "génération" in txt:
+            return False
+        if "talent cach" in txt:
+            return False
+        return True
+
     if abilities_section:
         abilities_td = abilities_section.find_next_sibling('td')
-        if abilities_td:
+
+        if not abilities_td:
+            tr_parent = abilities_section.find_parent('tr')
+            if tr_parent:
+                next_tr = tr_parent.find_next_sibling('tr')
+                if next_tr:
+                    for td in next_tr.find_all('td'):
+                        if "talent cach" in td.get_text(strip=True).lower():
+                            has_hidden = True
+                        for ability in td.find_all('a'):
+                            text = ability.text.strip()
+                            if is_valid_ability(text):
+                                abilities.append(text)
+        else:
+            if "talent cach" in abilities_td.get_text(strip=True).lower():
+                has_hidden = True
             for ability in abilities_td.find_all('a'):
-                if ability.text.strip() != "talent caché":
-                    abilities.append(ability.text.strip())
-    if len(abilities) >= 2:
-        abilities[-1] = abilities[-1] + " (talent caché)"
+                text = ability.text.strip()
+                if is_valid_ability(text):
+                    abilities.append(text)
+
+    if has_hidden and abilities:
+        abilities[-1] += " (talent caché)"
+
     return abilities if abilities else ["Aucune capacité trouvée"]
 
 
+
+# def extract_types(soup):
+#     # Chercher les types du Pokémon
+#     if not soup:
+#         return []
+    
+#     types = []
+#     types_section = soup.find('th', text='Types') or soup.find('th', text='Type')
+#     if types_section:
+#         types_td = types_section.find_next_sibling('td')
+#         if types_td:
+#             for type_tag in types_td.find_all('a'):
+#                 for pokemon_type in TYPES_POKEMON:
+#                     if pokemon_type.lower() in type_tag.get("title", "").lower():
+#                         types.append(pokemon_type)
+#     return types
+
+
 def extract_types(soup):
-    # Chercher les types du Pokémon
     if not soup:
         return []
-    
+
     types = []
+
+    # 1 Types simples
     types_section = soup.find('th', text='Types') or soup.find('th', text='Type')
     if types_section:
         types_td = types_section.find_next_sibling('td')
         if types_td:
             for type_tag in types_td.find_all('a'):
-                for pokemon_type in TYPES_POKEMON:
-                    if pokemon_type.lower() in type_tag.get("title", "").lower():
-                        types.append(pokemon_type)
+                title = type_tag.get("title", "")
+                for t in TYPES_POKEMON:
+                    if t.lower() in title.lower():
+                        types.append(t)
+
+    # 2 Types des formes multiples
+    tds = soup.find_all("td", style=lambda s: s and "text-align:center" in s)
+    for td in tds:
+        form_tag = td.find("small")
+        forme = form_tag.get_text(strip=True) if form_tag else None
+
+        # Ignorer Méga et autres anomalies
+        if forme and ("Méga-Évolution" in forme or "EB" in forme or "▼" in forme):
+            continue
+
+        # Nettoyer le nom de la forme
+        if forme:
+            # Extraire ce qui est entre parenthèses si possible
+            match = re.search(r"\((.*?)\)", forme)
+            forme_clean = match.group(1).strip() if match else forme
+        else:
+            forme_clean = None
+
+        # Types valides
+        form_types = []
+        for type_tag in td.find_all("a"):
+            title = type_tag.get("title", "")
+            for t in TYPES_POKEMON:
+                if t.lower() in title.lower():
+                    form_types.append(t)
+                    break
+
+        if form_types:
+            if forme_clean:
+                types.append(f"{', '.join(form_types)} ({forme_clean})")
+            else:
+                types.append(", ".join(form_types))
+
     return types
 
 
@@ -151,6 +237,7 @@ def extract_gender(soup):
         if sexe_td:
             return clean_text(sexe_td.text)
     return "Sexe non trouvé"
+
 
 def extract_color(soup):
     # Chercher la couleur du Pokémon
@@ -167,41 +254,39 @@ def extract_color(soup):
     return "Couleur non trouvée"
 
 
-
 def extract_base_stats(soup):
-    # Chercher les statistiques de base du Pokémon
 
-    stat_aliases = {
-        "PV": ["PV", "Points de vie", "P V"],
-        "Attaque": ["Attaque"],
-        "Défense": ["Défense"],
-        "Attaque Spéciale": ["Attaque Spéciale"],
-        "Défense Spéciale": ["Défense Spéciale"],
-        "Vitesse": ["Vitesse"]
-    }
-
-    stats = {k: None for k in stat_aliases}
-
-    if not soup:
-        return stats
-
-    tables = soup.find_all("table")
+    # Trouver les tableaux de stats
+    tables = soup.find_all("table", class_=lambda c: c and c.startswith("tableaustandard"))
+    tables_tab_stats = []
 
     for table in tables:
-        if all(any(alias in table.text for alias in aliases) for aliases in stat_aliases.values()):
-            rows = table.find_all("tr")
-            for row in rows:
-                cells = row.find_all(["th", "td"])
-                if len(cells) >= 2:
-                    nom_stat = cells[0].text.strip()
-                    valeur_stat = cells[1].text.strip()
-            
-                    for stat_name, aliases in stat_aliases.items():
-                        if any(alias in nom_stat for alias in aliases):
-                            stats[stat_name] = valeur_stat
-            break
+        ths = table.find_all("th")
+        for th in ths:
+            if "statistiques indicatives" in th.get_text(strip=True).lower():
+                tables_tab_stats.append(table)
+                break  # pas besoin de continuer à inspecter ce tableau
 
-    return stats
+    formes_stats = []
+    for table in tables_tab_stats:
+        # --- Extraire les lignes de stats ---
+        stats = {}
+        rows = table.find_all("tr")
+
+        for row in rows:
+            cols = row.find_all("td")
+            if len(cols) >= 2:
+                stat_name = cols[0].get_text(strip=True)
+                stat_name = stat_name.replace("²", "")
+                stat_value = cols[1].get_text(strip=True)
+
+                # Filtrer les vraies stats de base
+                if stat_name.lower() in ["pv", "attaque", "défense", "attaque spéciale", "défense spéciale", "vitesse"]:
+                    stats[stat_name] = int(stat_value)
+
+        formes_stats.append(stats)
+
+    return len(formes_stats), formes_stats
 
 
 def extract_image_url(soup):
@@ -221,3 +306,10 @@ def extract_image_url(soup):
             return url
     return None
 
+
+def clean_forme_name(raw_title):
+    # Nettoyage du titre : enlever [modifier], garder avant parenthèse, trim espaces
+    title = re.sub(r'\[modifier\]', '', raw_title)
+    title = re.split(r'\(', title)[0]
+    title = title.strip()
+    return title

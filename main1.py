@@ -36,56 +36,57 @@ if __name__ == "__main__":
 
                 soup = get_page_soup(pokemon)
 
-                types = extract_types(soup)
                 weight = extract_weight(soup)
                 height = extract_height(soup)
-                category = extract_category(soup)
-                talent = extract_talents(soup)
                 genre = extract_gender(soup)
                 color = extract_color(soup)
+                category = extract_category(soup)
                 description = extract_description(soup)
                 generation = extract_generation(soup)
-                stats = extract_base_stats(soup)
                 image_url = extract_image_url(soup)
+                types = extract_types(soup)
+                talent = extract_talents(soup)
+                nb_tables_stats, stats = extract_base_stats(soup)
 
                 # Affichage console
-                print(f"Types: {', '.join(types) if types else 'Aucun type trouvé'}")
-                print(f"Génération: {generation}")
-                print(f"Poids: {weight}")
-                print(f"Taille: {height}")
-                print(f"Catégorie: {category}")
-                print(f"Talents: {', '.join(talent) if talent else 'Aucune capacité trouvée'}")
-                print(f"Genre: {genre if genre else 'Pokémon Asexué'}")
-                print(f"Couleur: {color if color else 'Couleur non trouvée'}")
-                for stat in ["PV", "Attaque", "Défense", "Attaque Spéciale", "Défense Spéciale", "Vitesse"]:
-                    print(f"{stat} : {stats.get(stat, 'Non trouvé')}")
-                print(f"Description: {description}")
-                print(f"Image URL: {image_url if image_url else 'Aucune image trouvée'}")
-                print("-" * 40)
+                # print(f"Types: {', '.join(types) if types else 'Aucun type trouvé'}")
+                # print(f"Génération: {generation}")
+                # print(f"Poids: {weight}")
+                # print(f"Taille: {height}")
+                # print(f"Catégorie: {category}")
+                # print(f"Talents: {', '.join(talent) if talent else 'Aucune capacité trouvée'}")
+                # print(f"Genre: {genre if genre else 'Pokémon Asexué'}")
+                # print(f"Couleur: {color if color else 'Couleur non trouvée'}")
+                # for stat in ["PV", "Attaque", "Défense", "Attaque Spéciale", "Défense Spéciale", "Vitesse"]:
+                #     print(f"{stat} : {stats.get(stat, 'Non trouvé')}")
+                # print(f"Description: {description}")
+                # print(f"Image URL: {image_url if image_url else 'Aucune image trouvée'}")
+                # print("-" * 40)
 
                 # Sauvegarde CSV
-                writer.writerow([
-                    pokemon,
-                    ", ".join(types or []),
-                    generation or "",
-                    weight or "",
-                    height or "",
-                    category or "",
-                    ", ".join(talent or []),
-                    genre or "",
-                    color or "",
-                    stats.get("PV", ""),
-                    stats.get("Attaque", ""),
-                    stats.get("Défense", ""),
-                    stats.get("Attaque Spéciale", ""),
-                    stats.get("Défense Spéciale", ""),
-                    stats.get("Vitesse", ""),
-                    description or "",
-                    image_url or "",
-                ])
+                for i in range(nb_tables_stats):
+                    writer.writerow([
+                        pokemon,
+                        ", ".join(types or []),
+                        generation or "",
+                        weight or "",
+                        height or "",
+                        category or "",
+                        ", ".join(talent or []),
+                        genre or "",
+                        color or "",
+                        stats[i].get("PV", ""),
+                        stats[i].get("Attaque", ""),
+                        stats[i].get("Défense", ""),
+                        stats[i].get("Attaque Spéciale", ""),
+                        stats[i].get("Défense Spéciale", ""),
+                        stats[i].get("Vitesse", ""),
+                        description or "",
+                        image_url or "",
+                    ])
             
             except Exception as e:
-                print(f"❌ Erreur lors du traitement de {pokemon} : {e}")    
+                print(f"❌ Erreur lors du traitement de {pokemon} : {e}")  
 
 
 print(f"Traitement terminé : {len(POKEMON)} Pokémon ajoutés au Pokédex ! ✅")
