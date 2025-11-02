@@ -131,9 +131,9 @@ python -m src.mains.main3    # Génère les données de la 3G
 
 ```bash
 # Exemples d'insertion (scripts situés dans le dossier db/)
-python db/insert_pokemon_1g.py data/pokedex1g.csv
-python db/insert_pokemon_2g.py data/pokedex2g.csv
-python db/insert_pokemon_3g.py data/pokedex3g.csv
+python .\db\insert_pokemon1G.py .\data\pokedex1g.csv
+python .\db\insert_pokemon2G.py .\data\pokedex2g.csv
+python .\db\insert_pokemon3G.py .\data\pokedex3g.csv
 ```
 
 ⚠️ **Important** :

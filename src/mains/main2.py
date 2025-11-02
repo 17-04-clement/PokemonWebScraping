@@ -13,7 +13,7 @@ POKEMON = ["Germignon", "Macronium", "Méganium", "Héricendre", "Feurisson", "T
 if __name__ == "__main__":
 
     # Ouverture du fichier CSV en mode écriture
-    with open("../../data/pokedex2g.csv", mode="w", newline="", encoding="utf-8-sig") as csvfile:
+    with open("./data/pokedex2g.csv", mode="w", newline="", encoding="utf-8-sig") as csvfile:
 
         # Création du fichier CSV et écriture de l'en-tête
         writer = csv.writer(csvfile)
