@@ -119,9 +119,10 @@ Pikachu,Électrik,Génération 1,6.0 kg,0.4 m,Pokémon Souris,"Statik, Paratonne
 1. Générer les fichiers CSV (dans l'ordre recommandé) :
 
 ```bash
-python main1.py    # Génère les données de la 1G
-python main2.py    # Génère les données de la 2G
-python main3.py    # Génère les données de la 3G
+# Générer les fichiers CSV (scraping)
+python src/mains/main1.py    # Génère les données de la 1G
+python src/mains/main2.py    # Génère les données de la 2G
+python src/mains/main3.py    # Génère les données de la 3G
 ```
 
 2. Vérifier que la base PostgreSQL est lancée (voir section Docker)
@@ -129,7 +130,10 @@ python main3.py    # Génère les données de la 3G
 3. Insérer les données dans PostgreSQL :
 
 ```bash
-python .\connectDBAndInsertPokemon1G.py data/pokedex1g.csv
+# Insérer les données dans PostgreSQL (exemples)
+python db/insert_pokemon_1g.py data/pokedex1g.csv
+python db/insert_pokemon_2g.py data/pokedex2g.csv
+python db/insert_pokemon_3g.py data/pokedex3g.csv
 ```
 
 ⚠️ **Important** :
