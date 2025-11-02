@@ -18,13 +18,17 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 |           +-- pokedex1g.csv               # Fichier CSV contenant les données des 151 Pokémon de la 1G
             +-- pokedex2g.csv               # Fichier CSV contenant les données des 100 Pokémon de la 2G
             +-- pokedex3g.csv               # Fichier CSV contenant les données des 135 Pokémon de la 3G
+|       +-- .gitignore
+|       +-- connectDBAndInsertPokemon1G     # Script de connexion à PostgreSQL + insertion des données de la 1G
+|       +-- connectDBAndInsertPokemon2G     # Script de connexion à PostgreSQL + insertion des données de la 2G
+|       +-- connectDBAndInsertPokemon3G     # Script de connexion à PostgreSQL + insertion des données de la 3G
+|       +-- LICENSE
 |       +-- main1.py                        # Script Scraping principal pour la 1G
-        +-- main2.py                        # Script Scraping principal pour la 2G
-        +-- main3.py                        # Script Scraping principal pour la 3G
-|       +-- utils.py                        # Fonctions utilitaires (ex: nettoyage, formattage, fonctions de scraping, etc...)
-|       +-- connectionDB&InsertPokemon.py   # Script de connexion à PostgreSQL + insertion des données
-|       +-- requierement.txt                # Modules nécessaires pour exécuter le projet
+|       +-- main2.py                        # Script Scraping principal pour la 2G
+|       +-- main3.py                        # Script Scraping principal pour la 3G
 |       +-- README.md                       # Ce joli fichier
+|       +-- requierement.txt                # Modules nécessaires pour exécuter le projet
+|       +-- utils.py                        # Fonctions utilitaires (ex: nettoyage, formattage, fonctions de scraping, etc...)
 ```
 
 ---
@@ -61,7 +65,9 @@ Dans l'environnement virtuel ou global :
 pip install -r requierement.txt
 ```
 
-## � Configuration Docker
+---
+
+## 🐋 Configuration Docker
 
 Pour lancer la base PostgreSQL :
 
@@ -80,6 +86,8 @@ Pour vérifier que le conteneur est bien lancé :
 docker ps
 ```
 
+---
+
 ## 📊 Structure des données
 
 Les fichiers CSV contiennent les informations suivantes pour chaque Pokémon :
@@ -90,10 +98,12 @@ Les fichiers CSV contiennent les informations suivantes pour chaque Pokémon :
 - Talents
 - Et bien d'autres informations...
 
-Exemple de ligne CSV :
+Exemple de ligne CSV sur PostgreSQL :
 ```csv
-1,Bulbizarre,Plante;Poison,45,49,49,65,65,45,Engrais,,Chlorophylle
+1,Bulbizarre,Plante;Poison,45,49,49,65,65,45,Engrais,Chlorophylle
 ```
+
+---
 
 ## 🚀 Comment lancer le projet
 
@@ -110,12 +120,14 @@ python main3.py    # Génère les données de la 3G
 3. Insérer les données dans PostgreSQL :
 
 ```bash
-python connectionDB&InsertPokemon.py
+python .\connectDBAndInsertPokemon1G.py data/pokedex1g.csv
 ```
 
 ⚠️ **Important** :
 - Assurez-vous que la base PostgreSQL Docker est bien lancée et accessible au localhost:5432
 - Respectez les temps d'attente entre les requêtes de scraping pour ne pas surcharger le site source
+
+---
 
 ## 👥 Contribution
 
@@ -131,16 +143,3 @@ Les contributions sont les bienvenues ! N'hésitez pas à :
 Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
 
 ---
-
-## 🐋 Configuration Docker
-
-Pour lancer la base PostgreSQL :
-
-```bash
-docker run --name pokemon-db \
-  -e POSTGRES_USER=votre_user \
-  -e POSTGRES_PASSWORD=votre_password \
-  -e POSTGRES_DB=pokemon \
-  -p 5432:5432 \
-  -d postgres:latest
-```
