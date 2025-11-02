@@ -142,6 +142,24 @@ python .\db\insert_pokemon3G.py .\data\pokedex3g.csv
 
 ---
 
+### Remarque technique — exécution des modules
+
+Ce projet est conçu pour être lancé depuis la racine du dépôt avec la syntaxe module afin que Python résolve correctement les imports de package :
+
+```pwsh
+python -m src.mains.main1
+```
+
+Sous Python 3.3+ les "namespace packages" permettent de fonctionner sans `__init__.py`, donc l'absence de ces fichiers est acceptable. Toutefois, ajouter un `__init__.py` vide dans `src/` (et éventuellement dans `src/mains/`) rend le package explicite et améliore la compatibilité avec certains outils/IDE.
+
+Les scripts situés dans `db/` sont des scripts autonomes et peuvent être exécutés directement :
+
+```pwsh
+python .\db\insert_pokemon1G.py .\data\pokedex1g.csv
+```
+
+---
+
 ## 👥 Contribution
 
 Les contributions sont les bienvenues ! N'hésitez pas à :
