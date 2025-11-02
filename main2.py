@@ -39,22 +39,22 @@ if __name__ == "__main__":
                 talent = extract_talents(soup)
                 nb_tables_stats, stats = extract_base_stats(soup)
 
-                # Affichage console :
-                print(f"Types: {', '.join(types) if types else 'Aucun type trouvé'}")
-                print(f"Génération: {generation}")
-                print(f"Poids: {weight}")
-                print(f"Taille: {height}")
-                print(f"Genre: {genre if genre else 'Pokémon Asexué'}")
-                print(f"Couleur: {color if color else 'Couleur non trouvée'}")
-                print(f"Catégorie: {category}")
-                print(f"Talents: {', '.join(talent) if talent else 'Aucune capacité trouvée'}")
-                for i in range(nb_tables_stats):
-                    print(f"Statistiques de la forme {i+1} :")
-                    for stat in ["PV", "Attaque", "Défense", "Attaque Spéciale", "Défense Spéciale", "Vitesse"]:
-                        print(f"{stat} : {stats[i].get(stat, 'Non trouvé')}")
-                print(f"Description: {description}")
-                print(f"Image URL: {image_url if image_url else 'Aucune image trouvée'}")
-                print("-" * 40)
+                # # Affichage console :
+                # print(f"Types: {', '.join(types) if types else 'Aucun type trouvé'}")
+                # print(f"Génération: {generation}")
+                # print(f"Poids: {weight}")
+                # print(f"Taille: {height}")
+                # print(f"Genre: {genre if genre else 'Pokémon Asexué'}")
+                # print(f"Couleur: {color if color else 'Couleur non trouvée'}")
+                # print(f"Catégorie: {category}")
+                # print(f"Talents: {', '.join(talent) if talent else 'Aucune capacité trouvée'}")
+                # for i in range(nb_tables_stats):
+                #     print(f"Statistiques de la forme {i+1} :")
+                #     for stat in ["PV", "Attaque", "Défense", "Attaque Spéciale", "Défense Spéciale", "Vitesse"]:
+                #         print(f"{stat} : {stats[i].get(stat, 'Non trouvé')}")
+                # print(f"Description: {description}")
+                # print(f"Image URL: {image_url if image_url else 'Aucune image trouvée'}")
+                # print("-" * 40)
 
                 # Sauvegarde CSV
                 for i in range(nb_tables_stats):
