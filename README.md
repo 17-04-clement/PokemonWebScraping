@@ -1,3 +1,8 @@
+![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
+![Scraping](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-success)
+![Database](https://img.shields.io/badge/PostgreSQL-Docker-informational)
+![Status](https://img.shields.io/badge/Progress-Gen%203%20on%20going-yellow)
+
 # 🐾 Projet Pokédex – Pokémon (Utilisation du site Poképédia avec PostgreSQL)
 
 Bienvenue dans mon projet personnel autour des Pokémon !  
@@ -13,22 +18,21 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ## 📁 Arborescence du projet
 
 ```
-. PokemonHTML
-|       +-- data
-|           +-- pokedex1g.csv               # Fichier CSV contenant les données des 151 Pokémon de la 1G
-            +-- pokedex2g.csv               # Fichier CSV contenant les données des 100 Pokémon de la 2G
-            +-- pokedex3g.csv               # Fichier CSV contenant les données des 135 Pokémon de la 3G
-|       +-- .gitignore
-|       +-- connectDBAndInsertPokemon1G     # Script de connexion à PostgreSQL + insertion des données de la 1G
-|       +-- connectDBAndInsertPokemon2G     # Script de connexion à PostgreSQL + insertion des données de la 2G
-|       +-- connectDBAndInsertPokemon3G     # Script de connexion à PostgreSQL + insertion des données de la 3G
-|       +-- LICENSE
-|       +-- main1.py                        # Script Scraping principal pour la 1G
-|       +-- main2.py                        # Script Scraping principal pour la 2G
-|       +-- main3.py                        # Script Scraping principal pour la 3G
-|       +-- README.md                       # Ce joli fichier
-|       +-- requierement.txt                # Modules nécessaires pour exécuter le projet
-|       +-- utils.py                        # Fonctions utilitaires (ex: nettoyage, formattage, fonctions de scraping, etc...)
+📁 PokemonHTML
+ ├── data/
+ │   ├── pokedex1g.csv
+ │   ├── pokedex2g.csv
+ │   ├── pokedex3g.csv
+ ├── connectDBAndInsertPokemon1G.py
+ ├── connectDBAndInsertPokemon2G.py
+ ├── connectDBAndInsertPokemon3G.py
+ ├── main1.py
+ ├── main2.py
+ ├── main3.py
+ ├── utils.py
+ ├── requirements.txt
+ ├── LICENSE
+ └── README.md
 ```
 
 ---
@@ -98,9 +102,10 @@ Les fichiers CSV contiennent les informations suivantes pour chaque Pokémon :
 - Talents
 - Et bien d'autres informations...
 
-Exemple de ligne CSV sur PostgreSQL :
+Exemple de ligne du fichier CSV :
 ```csv
-1,Bulbizarre,Plante;Poison,45,49,49,65,65,45,Engrais,Chlorophylle
+Pikachu,Électrik,Génération 1,6.0 kg,0.4 m,Pokémon Souris,"Statik, Paratonnerre (talent caché)",50 % femelle ; 50 % mâle,Jaune,35,55,40,50,50,90,"Pikachu (anglais : Pikachu ; japonais : ピカチュウ Pikachu[1]) est un Pokémon Souris de type Électrik apparu dès la première génération. En tant que partenaire de Sacha, héros du dessin animé tiré du jeu, il est le plus célèbre des Pokémon et la mascotte officielle de la licence.",https://www.pokepedia.fr/images/thumb/e/e7/Pikachu-RFVF.png/250px-Pikachu-RFVF.png
+
 ```
 
 ---
@@ -137,6 +142,15 @@ Les contributions sont les bienvenues ! N'hésitez pas à :
 3. Commit vos changements
 4. Push sur votre fork
 5. Ouvrir une Pull Request
+
+---
+
+## 💼 Notes : 
+
+Les données collectées proviennent de Poképédia. 
+Ce projet est uniquement éducatif et ne vise aucune exploitation commerciale.
+
+---
 
 ## 📜 License
 
