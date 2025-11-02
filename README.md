@@ -1,7 +1,11 @@
 ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
 ![Scraping](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-success)
 ![Database](https://img.shields.io/badge/PostgreSQL-Docker-informational)
-![Status](https://img.shields.io/badge/Progress-Gen%203%20on%20going-yellow)
+![Status](https://img.shields.io/badge/Progress-Gen%204%20on%20going-yellow)
+![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
+![Scraping](https://img.shields.io/badge/Web%20Scraping-BeautifulSoup-success)
+![Database](https://img.shields.io/badge/PostgreSQL-Docker-informational)
+![Status](https://img.shields.io/badge/Progress-Gen%204%20on%20going-yellow)
 
 # 🐾 Projet Pokédex – Pokémon (Utilisation du site Poképédia avec PostgreSQL)
 
@@ -15,30 +19,30 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - Un éditeur de code (VS Code recommandé)
 - Une connexion internet stable (pour le scraping)
 
-## 📁 Arborescence du projet
+## 📁 Arborescence du projet (proposition)
 
 ```
-📁 PokemonHTML
- ├── data/
- │   ├── pokedex1g.csv
- │   ├── pokedex2g.csv
- │   ├── pokedex3g.csv
- ├── connectDBAndInsertPokemon1G.py
- ├── connectDBAndInsertPokemon2G.py
- ├── connectDBAndInsertPokemon3G.py
- ├── main1.py
- ├── main2.py
- ├── main3.py
- ├── utils.py
- ├── requirements.txt
- ├── LICENSE
- └── README.md
+PokemonHTML/
+├── data/
+│   ├── pokedex1g.csv
+│   ├── pokedex2g.csv
+│   └── pokedex3g.csv
+├── src/
+│   ├── mains/
+│   │   ├── main1.py
+│   │   ├── main2.py
+│   │   └── main3.py
+│   └── utils.py
+├── db/
+│   ├── insert_pokemon_1g.py
+│   ├── insert_pokemon_2g.py
+│   └── insert_pokemon_3g.py
+├── project_info/
+│   ├── requirements.txt
+│   └── LICENSE
+├── .gitignore
+└── README.md
 ```
-
----
-
-## 🧪 Objectifs du projet
-
 - Récupérer des informations des Pokémon via **web scraping** (depuis Poképédia).
 - Structurer les données sous forme de fichier CSV.
 - Insérer ces données dans une **base PostgreSQL** (via Docker).
