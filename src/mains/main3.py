@@ -1,11 +1,3 @@
-# Début de src/mains/main3.py
-if __name__ == "__main__" and __package__ is None:
-    import sys
-    from pathlib import Path
-    # remonte de mains -> src -> racine (ajuste si ta structure diffère)
-    project_root = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(project_root))
-
 from src.utils import get_page_soup, extract_description, extract_generation, extract_types, extract_weight, extract_height, extract_category, extract_talents, extract_gender, extract_color, extract_base_stats, extract_image_url
 import csv
 
