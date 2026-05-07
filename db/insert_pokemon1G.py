@@ -1,6 +1,16 @@
 import psycopg2
 import csv
 import sys
+import os
+from dotenv import load_dotenv
+
+load_dotenv(override=True)  # charge les variables depuis .env
+
+DB_USER = os.getenv('DB_USER')
+DB_PASSWORD = os.getenv('DB_PASSWORD')
+DB_HOST = os.getenv('DB_HOST')
+DB_NAME = os.getenv('DB_NAME')
+DB_PORT = os.getenv('DB_PORT')
 
 def create_pokemon_table(cursor):
     # Supprime la table si elle existe
@@ -34,12 +44,13 @@ def create_pokemon_table(cursor):
     print("✨ Table pokemon créée avec succès!")
 
 def main(csv_file):
+
     conn = psycopg2.connect(
-        dbname="clemdb",
-        user="clem",
-        password="pass",
-        host="localhost",
-        port="5432"
+        dbname = DB_NAME,
+        user = DB_USER,
+        password = DB_PASSWORD,
+        host = DB_HOST,
+        port = DB_PORT
     )
 
     cur = conn.cursor()
@@ -70,8 +81,10 @@ def main(csv_file):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("❌ Usage: python connectDBAndInsertPokemon1G.py chemin/vers/fichier.csv")
+        print("❌ Usage: python insert_pokemon1G.py chemin/vers/pokedex1.csv")
         sys.exit(1)
     
+    print(os.getenv('DB_HOST'))
+
     csv_file = sys.argv[1]
     main(csv_file)
