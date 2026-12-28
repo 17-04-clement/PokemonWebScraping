@@ -1,0 +1,39 @@
+services:
+    postgres:
+        image: postgres:17-alpine
+        container_name: postgres_pokemon
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_NAME}
+            POSTGRES_USER: ${DB_USER}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - "${DB_PORT}:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        networks:
+            - pokemon_network
+
+    pgadmin:
+        image: dpage/pgadmin4:9.20
+        container_name: pgadmin_pokemon
+        restart: unless-stopped
+        environment:
+            PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+            PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+        ports:
+            - "5050:80"
+        volumes:
+            - pgadmin_data:/var/lib/pgadmin
+        networks:
+            - pokemon_network
+        depends_on:
+            - postgres
+
+volumes:
+    postgres_data:
+    pgadmin_data:
+
+networks:
+    pokemon_network:
+        driver: bridge
