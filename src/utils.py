@@ -5,7 +5,10 @@ import random
 import re
 
 HEADERS = {
-    "User-Agent": "Clément/1.0 (Projet perso, étudiant, pas méchant, juste pour le fun !)",
+    "User-Agent": (
+        "ClementPokeScraper/1.0"
+        "(https://github.com/17-04-clement/PokemonWebScraping; projet etudiant educatif)"
+    )
 }
 
 TYPES_POKEMON = [
@@ -175,17 +178,26 @@ def extract_height(soup):
 
 def extract_category(soup):
 
-    # Chercher la catégorie du Pokémon
-    categorie = soup.find('th', text='Catégorie')
+    if not soup:
+        return None
 
-    if categorie:
+    for ligne in soup.find_all('tr'):
 
-        categorie_td = categorie.find_next_sibling('td')
+        header = ligne.find('th')
 
-        if categorie_td:
-            return categorie_td.text.strip()
+        if header and 'Catégorie' in header.text:
 
-    return "Catégorie non trouvée"
+            # 1. Cas classique : <td> juste à côté du <th>
+            cat_td = ligne.find('td')
+
+            # 2. Cas des formes multiples (ex: Bargantua) : la valeur est sur la ligne <tr> suivante
+            if not cat_td and ligne.find_next_sibling('tr'):
+                cat_td = ligne.find_next_sibling('tr').find('td')
+
+            if cat_td:
+                return clean_text(cat_td.text).split("(")[0].strip()
+
+    return None
 
 
 def extract_talents(soup):
