@@ -1,6 +1,21 @@
-from src.utils import get_page_soup, extract_pokedex_number, extract_description, extract_generation, extract_types, extract_weight, extract_height, extract_category, extract_talents, extract_gender, extract_color, extract_base_stats, extract_image_url
 import csv
 import re
+
+from src.utils import (
+    get_page_soup,
+    extract_pokedex_number,
+    extract_description,
+    extract_generation,
+    extract_types,
+    extract_weight,
+    extract_height,
+    extract_category,
+    extract_talents,
+    extract_gender,
+    extract_color,
+    extract_base_stats,
+    extract_image_url,
+)
 
 POKEMON = ["Victini", "Vipélierre", "Lianaja", "Majaspic", "Gruikui", "Grotichon", "Roitiflam",
            "Moustillon", "Mateloutre", "Clamiral", "Ratentif", "Miradar", "Ponchiot", "Ponchien",

@@ -423,10 +423,12 @@ def extract_base_stats(soup):
     # 3. Place en position 0 le tableau qui correspond à l'image retenue
     if forme_principale and len(formes_stats) > 1:
 
-        for i, item in enumerate(formes_stats):
+        for i in reversed(range(len(formes_stats))):
 
-            if forme_principale in item["forme"].lower().replace(" ", ""):
+            if forme_principale in formes_stats[i]["forme"].lower().replace(" ", ""):
+
                 formes_stats.insert(0, formes_stats.pop(i))
+
                 break
 
     return len(formes_stats), formes_stats
@@ -465,7 +467,7 @@ def extract_image_url(soup):
 
                 decoded_src = unquote(src).lower().replace("_", " ")
 
-                if "forme diurne" in decoded_src or "forme 50 %" in decoded_src:
+                if any(mot in decoded_src for mot in ["forme diurne", "forme 50 %", "héros aguerri", "style poing final"]):
                     return re.sub(r'/\d+px-', '/250px-', format_url(src))
 
     return default_url
