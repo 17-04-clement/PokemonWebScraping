@@ -3,7 +3,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue.svg)
 ![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)
 ![pgAdmin](https://img.shields.io/badge/pgAdmin-4-informational.svg)
-![Status](https://img.shields.io/badge/Progress-Gen%206%20on%20going-yellow)
+![Status](https://img.shields.io/badge/Progress-Gen%207%20on%20going-yellow)
 
 # 🐾 Projet Pokemon Web Scraping (Utilisation du site Poképédia avec PostgreSQL)
 
@@ -35,7 +35,8 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   ├── pokedex2g.csv
 │   ├── pokedex3g.csv
 │   ├── pokedex4g.csv
-│   └── pokedex5g.csv
+│   ├── pokedex5g.csv
+│   └── pokedex6g.csv
 │
 ├── db/                  # Scripts d'insertion en base de données
 │   │
@@ -43,7 +44,8 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   ├── insert_pokemon2G.py
 │   ├── insert_pokemon3G.py
 │   ├── insert_pokemon4G.py
-│   └── insert_pokemon5G.py
+│   ├── insert_pokemon5G.py
+│   └── insert_pokemon6G.py
 │
 ├── src/                 # Code source du scraper
 │   │
@@ -54,7 +56,8 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   │   ├── main2.py
 │   │   ├── main3.py
 │   │   ├── main4.py
-│   │   └── main5.py
+│   │   ├── main5.py
+│   │   └── main6.py
 │   │
 │   ├── __init__.py
 │   └── utils.py
@@ -84,7 +87,8 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - ✅ **3ème Génération** (135 Pokémon) — *01/11/2025*
 - ✅ **4ème Génération** (107 Pokémon) — *28/12/2026*
 - ✅ **5ème Génération** (156 Pokémon) — *28/12/2026*
-- 🚧 **6ème Génération** — *En cours*
+- ✅ **6ème Génération** (72 Pokémon) — *28/12/2026*
+- 🚧 **7ème Génération** — *En cours*
 
 ---
 

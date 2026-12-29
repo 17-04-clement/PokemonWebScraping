@@ -47,7 +47,7 @@ def create_pokemon_table(cursor):
         )
     """)
 
-    print("✨ Table pokemon créée avec succès!")
+    print("✨ Table pokemon3G créée avec succès!")
 
 def main(csv_file):
     

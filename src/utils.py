@@ -232,16 +232,21 @@ def extract_talents(soup):
                     # Prend uniquement le 1er <td> (la forme de base : Alternative / Terrestre)
                     target_elements.append(tds[0])
 
+                    if len(tds) > 1 and "spécial" in tds[0].get_text().lower():
+                        target_elements.append(tds[1])
+
         for td in target_elements:
 
             for ability in td.find_all('a'):
+
+                if ability.find_parent(['small', 'sup']):
+                    continue
 
                 text = ability.text.strip()
 
                 if not is_valid_ability(text):
                     continue
 
-                # Regarde UNIQUEMENT l'élément juste après le lien (avant le <br/> suivant)
                 sib = ability.next_sibling
                 small_text = ""
 
@@ -264,9 +269,11 @@ def extract_talents(soup):
 
                 if is_past:
                     abilities.append(f"{text} (ancien talent)")
+
                 # 2. Sinon, si ce talent précis est suivi de "(talent caché)"
                 elif "talent cach" in small_text:
                     abilities.append(f"{text} (talent caché)")
+
                 # 3. Sinon, talent normal actuel
                 else:
                     abilities.append(text)
@@ -359,45 +366,58 @@ def extract_color(soup):
     return "Couleur non trouvée"
 
 
-def extract_base_stats(soup):
+from urllib.parse import unquote
 
-    # Trouver les tableaux de stats
+def extract_base_stats(soup):
+    # 1. Lit la forme directement depuis l'URL de l'image (ex: "Zygarde_(Forme_50_%)-XY.png" -> "forme 50 %")
+    forme_principale = ""
+    img_url = extract_image_url(soup)
+    if img_url:
+        decoded_url = unquote(img_url).replace("_", " ")
+        match = re.search(r'\(([^)]+)\)', decoded_url)
+        if match:
+            forme_principale = match.group(1).strip().lower()
+
+    # 2. Récupère tous les tableaux de stats
     tables = soup.find_all("table", class_=lambda c: c and c.startswith("tableaustandard"))
     tables_tab_stats = []
 
     for table in tables:
-
-        ths = table.find_all("th")
-
-        for th in ths:
-
+        for th in table.find_all("th"):
             if "statistiques indicatives" in th.get_text(strip=True).lower():
                 tables_tab_stats.append(table)
-                break  # pas besoin de continuer à inspecter ce tableau
+                break
 
     formes_stats = []
 
     for table in tables_tab_stats:
+        # Cherche le titre (caption ou titre h3/h4/h5/p juste au-dessus du tableau)
+        caption = table.find("caption")
+        if caption:
+            nom_forme = clean_forme_name(caption.get_text(strip=True))
+        else:
+            prev_title = table.find_previous(["h3", "h4", "h5", "p"])
+            nom_forme = clean_forme_name(prev_title.get_text(strip=True)) if prev_title else ""
 
-        # --- Extraire les lignes de stats ---
         stats = {}
-        rows = table.find_all("tr")
-
-        for row in rows:
-
+        for row in table.find_all("tr"):
             cols = row.find_all("td")
-
             if len(cols) >= 2:
-
-                stat_name = cols[0].get_text(strip=True)
-                stat_name = stat_name.replace("²", "")
+                stat_name = cols[0].get_text(strip=True).replace("²", "")
                 stat_value = cols[1].get_text(strip=True)
 
-                # Filtrer les vraies stats de base
                 if stat_name.lower() in ["pv", "attaque", "défense", "attaque spéciale", "défense spéciale", "vitesse"]:
                     stats[stat_name] = int(stat_value)
 
-        formes_stats.append(stats)
+        formes_stats.append({"forme": nom_forme, "stats": stats})
+
+    # 3. Place en position 0 le tableau correspondant à la forme de l'image
+    if forme_principale and len(formes_stats) > 1:
+        cible = forme_principale.replace(" ", "")
+        for i, item in enumerate(formes_stats):
+            if cible in item["forme"].lower().replace(" ", ""):
+                formes_stats.insert(0, formes_stats.pop(i))
+                break
 
     return len(formes_stats), formes_stats
 

@@ -81,7 +81,7 @@ if __name__ == "__main__":
                             pct_f = float(mf.group(1).replace(",", ".")) if mf else 0.0
                             pct_m = float(mm.group(1).replace(",", ".")) if mm else 0.0
 
-                    s = stats[0]
+                    s = stats[0]["stats"]
                     writer.writerow([
                         num_pokedex or "", nom_clean, t1, t2, gen_clean, w_clean, h_clean, category or "",
                         tal1, tal2, tal_c, tal_ancien, pct_f, pct_m, color or "",
