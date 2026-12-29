@@ -467,7 +467,7 @@ def extract_image_url(soup):
 
                 decoded_src = unquote(src).lower().replace("_", " ")
 
-                if any(mot in decoded_src for mot in ["forme diurne", "forme 50 %", "héros aguerri", "style poing final", "mâle"]):
+                if any(mot in decoded_src for mot in ["forme diurne", "forme 50 %", "héros aguerri", "style poing final", "mâle", "cape plante"]):
                     return re.sub(r'/\d+px-', '/250px-', format_url(src))
 
     return default_url
