@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 import time
 import random
 import re
+from urllib.parse import unquote
 
 HEADERS = {
     "User-Agent": (
@@ -79,7 +80,7 @@ def extract_description(soup):
             text = clean_text(p.text)
 
             # Ignore les bandeaux d'homonymie ("Attention : cet article traite...")
-            if text.lower().startswith("attention :"):
+            if text.lower().startswith(("attention :", "cet article concerne")):
                 continue
 
             if len(text) > 30:
@@ -366,24 +367,28 @@ def extract_color(soup):
     return "Couleur non trouvée"
 
 
-from urllib.parse import unquote
-
 def extract_base_stats(soup):
-    # 1. Lit la forme directement depuis l'URL de l'image (ex: "Zygarde_(Forme_50_%)-XY.png" -> "forme 50 %")
+
+    # 1. Lit la forme directement depuis l'image retenue par extract_image_url
     forme_principale = ""
     img_url = extract_image_url(soup)
+
     if img_url:
+
         decoded_url = unquote(img_url).replace("_", " ")
         match = re.search(r'\(([^)]+)\)', decoded_url)
+
         if match:
-            forme_principale = match.group(1).strip().lower()
+            forme_principale = match.group(1).strip().lower().replace(" ", "")
 
     # 2. Récupère tous les tableaux de stats
     tables = soup.find_all("table", class_=lambda c: c and c.startswith("tableaustandard"))
     tables_tab_stats = []
 
     for table in tables:
+
         for th in table.find_all("th"):
+
             if "statistiques indicatives" in th.get_text(strip=True).lower():
                 tables_tab_stats.append(table)
                 break
@@ -391,8 +396,9 @@ def extract_base_stats(soup):
     formes_stats = []
 
     for table in tables_tab_stats:
-        # Cherche le titre (caption ou titre h3/h4/h5/p juste au-dessus du tableau)
+
         caption = table.find("caption")
+
         if caption:
             nom_forme = clean_forme_name(caption.get_text(strip=True))
         else:
@@ -400,8 +406,11 @@ def extract_base_stats(soup):
             nom_forme = clean_forme_name(prev_title.get_text(strip=True)) if prev_title else ""
 
         stats = {}
+
         for row in table.find_all("tr"):
+
             cols = row.find_all("td")
+
             if len(cols) >= 2:
                 stat_name = cols[0].get_text(strip=True).replace("²", "")
                 stat_value = cols[1].get_text(strip=True)
@@ -411,41 +420,55 @@ def extract_base_stats(soup):
 
         formes_stats.append({"forme": nom_forme, "stats": stats})
 
-    # 3. Place en position 0 le tableau correspondant à la forme de l'image
+    # 3. Place en position 0 le tableau qui correspond à l'image retenue
     if forme_principale and len(formes_stats) > 1:
-        cible = forme_principale.replace(" ", "")
+
         for i, item in enumerate(formes_stats):
-            if cible in item["forme"].lower().replace(" ", ""):
+
+            if forme_principale in item["forme"].lower().replace(" ", ""):
                 formes_stats.insert(0, formes_stats.pop(i))
                 break
 
     return len(formes_stats), formes_stats
-
 
 def extract_image_url(soup):
 
     if not soup:
         return None
 
-    # Cherche le span avec la classe "pageimage"
+    def format_url(url):
+        if url.startswith('//'):
+            return 'https:' + url
+        elif url.startswith('/'):
+            return 'https://pokepedia.fr' + url
+        return url
+
+    # 1. Image principale par défaut (pageimage)
     pageimage_span = soup.find('span', class_='pageimage')
+    default_url = None
 
     if pageimage_span:
 
         img = pageimage_span.find('img')
 
         if img and img.has_attr('src'):
+            default_url = format_url(img['src'])
 
-            url = img['src']
+    # 2. Si l'image par défaut contient une forme entre parenthèses, vérifie s'il existe une forme de base ("diurne", "50_%") dans les miniatures
+    if default_url and "(" in unquote(default_url):
 
-            # Si l'url est relative (commence pas par http), ajoute le préfixe
-            if url.startswith('//'):
-                url = 'https:' + url
-            elif url.startswith('/'):
-                url = 'https://www.pokepedia.fr' + url
-            return url
+        for img in soup.find_all('img', src=True):
 
-    return None
+            src = img['src']
+
+            if "/images/thumb/" in src:
+
+                decoded_src = unquote(src).lower().replace("_", " ")
+
+                if "forme diurne" in decoded_src or "forme 50 %" in decoded_src:
+                    return re.sub(r'/\d+px-', '/250px-', format_url(src))
+
+    return default_url
 
 
 def clean_forme_name(raw_title):
