@@ -262,7 +262,7 @@ def extract_talents(soup):
                     sib = sib.next_sibling
 
                 # Ignore les talents réservés à une forme alternative (ex: "(Forme Originelle)", "(Forme Céleste)")
-                if "forme " in small_text:
+                if "forme " in small_text and "forme coffre" not in small_text:
                     continue
 
                 # 1. Vrai ancien talent (contient "jusqu'à", "avant", "générations" au pluriel, ou un tiret "3G-6G")
@@ -467,7 +467,7 @@ def extract_image_url(soup):
 
                 decoded_src = unquote(src).lower().replace("_", " ")
 
-                if any(mot in decoded_src for mot in ["forme diurne", "forme 50 %", "héros aguerri", "style poing final"]):
+                if any(mot in decoded_src for mot in ["forme diurne", "forme 50 %", "héros aguerri", "style poing final", "mâle"]):
                     return re.sub(r'/\d+px-', '/250px-', format_url(src))
 
     return default_url
