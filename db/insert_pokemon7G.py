@@ -20,8 +20,8 @@ def create_pokemon_table(cursor):
     # Crée la nouvelle table
     cursor.execute("""
         CREATE TABLE pokemon7G (
-            id SERIAL PRIMARY KEY,
-            numero_pokedex INTEGER UNIQUE,
+            id SERIAL PRIMARY KEY UNIQUE,
+            numero_pokedex INTEGER,
             nom TEXT NOT NULL,
             type1 TEXT,
             type2 TEXT,

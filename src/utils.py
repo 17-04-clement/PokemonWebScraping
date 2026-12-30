@@ -433,6 +433,7 @@ def extract_base_stats(soup):
 
     return len(formes_stats), formes_stats
 
+
 def extract_image_url(soup):
 
     if not soup:
@@ -481,3 +482,356 @@ def clean_forme_name(raw_title):
     title = title.strip()
 
     return title
+
+
+def extract_alternative_forms(soup, page_name):
+
+    if not soup:
+        return []
+
+    PAGES_DEDIEES = {
+        "Kyurem_Blanc", "Kyurem_Noir",
+        "Necrozma_Crinière_du_Couchant", "Necrozma_Ailes_de_l'Aurore",
+        "Sylveroy,_le_Cavalier_du_Froid", "Sylveroy,_le_Cavalier_d'Effroi"
+    }
+
+    # 1. Réutilisation directe de vos fonctions existantes pour les infos communes
+    num_pokedex = extract_pokedex_number(soup)
+    nom_base = page_name.split("_")[0].replace(",", "")
+    gen_raw = extract_generation(soup)
+    gen_num = re.search(r'\d+', str(gen_raw))
+    generation = int(gen_num.group()) if gen_num else ""
+    categorie = extract_category(soup) or ""
+    description = extract_description(soup) or ""
+    couleur_defaut = extract_color(soup)
+    genre = extract_gender(soup)
+    pct_f, pct_m = "", ""
+    if couleur_defaut == "Couleur non trouvée":
+        couleur_defaut = ""
+
+    if genre and "asexué" not in genre.lower() and "non trouvé" not in genre.lower():
+
+        mf = re.search(r'([\d.,]+)\s*%\s*femelle', genre.lower())
+        mm = re.search(r'([\d.,]+)\s*%\s*m[âa]le', genre.lower())
+
+        if mf or mm:
+            pct_f = float(mf.group(1).replace(",", ".")) if mf else 0.0
+            pct_m = float(mm.group(1).replace(",", ".")) if mm else 0.0
+
+    # 2. Extraction dynamique des tableaux de stats via votre fonction existante
+    _, formes_stats = extract_base_stats(soup)
+    infobox = soup.find("table", class_=lambda c: c and "ficheinfo" in c)
+
+    def get_cells(label):
+
+        if not infobox:
+            return []
+
+        for tr in infobox.find_all("tr"):
+
+            th = tr.find("th", recursive=False)
+
+            if th and label.lower() in th.get_text().lower():
+
+                cells = tr.find_all("td", recursive=False)
+                curr = tr.find_next_sibling("tr")
+
+                while curr and not curr.find("th", recursive=False):
+                    cells.extend(curr.find_all("td", recursive=False))
+                    curr = curr.find_next_sibling("tr")
+
+                return cells
+
+        return []
+
+    types_cells = get_cells("Type")
+    talents_cells = get_cells("Talent")
+    poids_cells = get_cells("Poids")
+    taille_cells = get_cells("Taille")
+    couleur_cells = get_cells("Couleur")
+
+    # 3. Découverte dynamique des formes : priorité aux <ul class="gallery">, puis repli sur les images Nom_(Forme)
+    img_base_url = extract_image_url(soup) or ""
+    forme_base_cle = ""
+    match_base = re.search(r'\(([^)]+)\)', unquote(img_base_url))
+    if match_base:
+        forme_base_cle = match_base.group(1).replace("_", " ").strip().lower().replace(" ", "")
+
+    FORMES_DEJA_EN_BASE = {
+        "formenormale", "formeterrestre", "styleflamenco", "masqueturquoise",
+        "formecoffre", "formeordinaire", "têtedegel", "formetêtedegel",
+        "moderassasié", "capeplante", "aspectnormal", "formechant",
+        "formesauvage", "hérosaguerri", "formehérosaguerri", "stylepoingfinal",
+        "formediurne", "forme50%", "formeparade", "formemétéore",
+        "formesolitaire", "mâle", "modenormal", "hoopaenchaîné",
+        "formaigüe", "formegrave" if page_name != "Salarsen" else "",
+        "taillenormale", "variéténormale", "variétépetite", "noyaurouge",
+        "racecombative", "depaldea"
+    }
+
+    formes_decouvertes = []
+    vues = set(FORMES_DEJA_EN_BASE)
+
+    if forme_base_cle:
+        vues.add(forme_base_cle)
+
+    def format_thumb_url(src):
+        return ("https:" + src) if src.startswith("//") else ("https://pokepedia.fr" + src if src.startswith("/") else src)
+
+    # A. Parcourt d'abord les galeries officielles (<ul class="gallery">) avant les sections secondaires
+    content = soup.find("div", class_="mw-parser-output") or soup
+
+    for el in content.find_all(["h2", "ul"]):
+
+        if el.name == "h2":
+
+            titre_h2 = el.get_text().lower()
+
+            if any(sec in titre_h2 for sec in ["imagerie", "apparition", "jeu de cartes", "localisation", "capacité"]):
+                break
+
+        if el.name == "ul" and "gallery" in (el.get("class") or []):
+
+            for li in el.find_all("li", class_="gallerybox"):
+
+                gtext = li.find("div", class_="gallerytext")
+                img = li.find("img", src=True)
+
+                if gtext and img:
+
+                    nom_forme_brut = clean_text(gtext.get_text())
+
+                    if not nom_forme_brut or "." in nom_forme_brut or any(x in nom_forme_brut.lower() for x in [
+                        "chromatique", "dos", "gigamax", "méga", "cellule", "cœur",
+                        "crinière du couchant", "ailes de l'aurore", "artwork", "image",
+                        "infotisma", "drone", "dj ", "moticyclette", "motisma-dex", "motismart",
+                        "de galar", "forme de base"
+                    ]):
+                        continue
+
+                    nom_forme_brut = re.sub(rf'^{re.escape(nom_base)}\s+(au\s+|à\s+la\s+|à\s+l\'\s*)?', '', nom_forme_brut, flags=re.IGNORECASE).strip()
+                    nom_forme_brut = nom_forme_brut.split("/")[0].strip()
+
+                    if not nom_forme_brut or nom_forme_brut.lower() == nom_base.lower():
+                        continue
+
+                    cle = re.sub(r'^forme', '', nom_forme_brut.lower().replace(" ", ""))
+
+                    if cle in vues or f"forme{cle}" in vues:
+                        continue
+
+                    vues.add(cle)
+                    formes_decouvertes.append((nom_forme_brut, format_thumb_url(img["src"])))
+
+    # B. Complète avec les images "Nom_(Forme)" de l'infobox
+    for img in soup.find_all("img", src=True):
+
+        src = img["src"]
+
+        if "/images/thumb/" in src:
+
+            decoded = unquote(src)
+            filename = re.sub(r'^\d+px-', '', decoded.split("/")[-1])
+            match = re.match(rf'^{re.escape(nom_base)}[_\s]+\(([^)]+)\)', filename, re.IGNORECASE)
+
+            if match:
+
+                nom_forme_brut = match.group(1).replace("_", " ").strip()
+
+                if any(x in nom_forme_brut.lower() for x in [
+                    "chromatique", "dos", "home", "go", "masters", "unite", "pokéwood",
+                    "gigamax", "méga", "official game art", "cellule", "cœur",
+                    "crinière du couchant", "ailes de l'aurore"
+                ]):
+                    continue
+
+                cle = re.sub(r'^forme', '', nom_forme_brut.lower().replace(" ", ""))
+
+                if cle in vues or f"forme{cle}" in vues:
+                    continue
+
+                vues.add(cle)
+                formes_decouvertes.append((nom_forme_brut, format_thumb_url(src)))
+
+    if page_name in PAGES_DEDIEES:
+        formes_decouvertes = [(page_name.replace("_", " "), img_base_url)]
+    elif page_name == "Darumacho_de_Galar":
+        formes_decouvertes = [(f, u) for f, u in formes_decouvertes if "transe" in f.lower()]
+    elif page_name == "Tauros_de_Paldea":
+        formes_decouvertes = [(f, u) for f, u in formes_decouvertes if any(r in f.lower() for r in ["flamboyante", "aquatique"])]
+    elif not formes_decouvertes and len(formes_stats) > 1:
+
+        for item in formes_stats:
+
+            f_clean = item["forme"]
+            cle = re.sub(r'^forme', '', f_clean.lower().replace(" ", ""))
+
+            if not cle or cle in vues or f"forme{cle}" in vues or "transfert" in cle:
+                continue
+
+            vues.add(cle)
+            formes_decouvertes.append((f_clean, ""))
+
+    resultats = []
+    STOP_WORDS = {"forme", "style", "masque", "motisma", "cape", "variété", "taille", "motif", "mode", "de", "du", "la", "le", "cheniselle"}
+
+    for idx_forme, (nom_forme, image_url) in enumerate(formes_decouvertes):
+
+        cle_forme = nom_forme.lower().replace(" ", "")
+
+        if page_name in PAGES_DEDIEES:
+            nom_complet = nom_forme
+        elif page_name == "Darumacho_de_Galar":
+            nom_complet = f"Darumacho de Galar ({nom_forme})"
+        elif page_name == "Tauros_de_Paldea":
+            nom_complet = f"Tauros de Paldea ({nom_forme})"
+        else:
+            nom_complet = f"{nom_base} ({nom_forme})"
+
+        mots_cles = [m for m in nom_forme.lower().split() if m not in STOP_WORDS]
+
+        # A. Tableau de stats le plus récent correspondant à cette forme
+        stats = formes_stats[0]["stats"] if formes_stats else {}
+        for item in reversed(formes_stats):
+
+            txt_stat = item["forme"].lower().replace(" ", "")
+
+            if (cle_forme and cle_forme in txt_stat) or any(mc in item["forme"].lower() for mc in mots_cles):
+                stats = item["stats"]
+                break
+
+        # B. Types dans les cellules récupérées de l'infobox
+        types = []
+
+        if page_name == "Tauros_de_Paldea":
+            types = ["Combat", "Feu"] if "flamboyante" in nom_forme.lower() else ["Combat", "Eau"]
+
+        elif nom_forme.lower().startswith("type "):
+
+            t_candidat = nom_forme[5:].strip()
+
+            for t in TYPES_POKEMON:
+
+                if t.lower() == t_candidat.lower():
+                    types = [t]
+                    break
+
+        if not types and types_cells:
+
+            cible_cell = None
+
+            for cell in types_cells:
+
+                txt_c = cell.get_text(" ", strip=True).lower()
+
+                if any(mc in txt_c for mc in mots_cles):
+                    cible_cell = cell
+                    break
+
+            if not cible_cell:
+                pos = idx_forme if page_name in PAGES_DEDIEES else idx_forme + 1
+                cible_cell = types_cells[pos] if pos < len(types_cells) else types_cells[0]
+
+            for a in cible_cell.find_all("a"):
+
+                title = a.get("title", "")
+
+                for t in TYPES_POKEMON:
+
+                    if t.lower() in title.lower() and t not in types:
+                        types.append(t)
+
+        # C. Talents
+        pos = idx_forme if page_name in PAGES_DEDIEES else idx_forme + 1
+        tal_cell = None
+
+        for cell in talents_cells:
+
+            txt_c = cell.get_text(" ", strip=True).lower()
+
+            if any(mc in txt_c for mc in mots_cles):
+                tal_cell = cell
+                break
+
+        if not tal_cell and talents_cells:
+            tal_cell = talents_cells[pos] if pos < len(talents_cells) else talents_cells[0]
+
+        normaux, caches, anciens = [], [], []
+
+        if tal_cell:
+
+            for a in tal_cell.find_all("a"):
+
+                if a.find_parent(["small", "sup"]):
+                    continue
+
+                txt = a.text.strip()
+
+                if "génération" in txt.lower() or "talent cach" in txt.lower():
+                    continue
+
+                sib = a.next_sibling
+                small_text = ""
+
+                while sib and getattr(sib, 'name', None) not in ['br', 'a']:
+
+                    if getattr(sib, 'name', None) == 'small':
+                        small_text += " " + sib.get_text(" ", strip=True).lower()
+                    elif isinstance(sib, str):
+                        small_text += " " + sib.strip().lower()
+
+                    sib = sib.next_sibling
+
+                if any(mot in small_text for mot in ["jusqu'à", "avant", "générations"]) or bool(re.search(r'\d+g\s*[-–]\s*\d+g', small_text)):
+                    anciens.append(txt)
+                elif "talent cach" in small_text:
+                    caches.append(txt)
+                else:
+                    normaux.append(txt)
+
+        # D. Poids, Taille et Couleur
+        p_cell = next((c for c in poids_cells if any(mc in c.get_text().lower() for mc in mots_cles)), None)
+
+        if not p_cell and poids_cells:
+            p_cell = poids_cells[pos] if pos < len(poids_cells) else poids_cells[0]
+
+        t_size_cell = next((c for c in taille_cells if any(mc in c.get_text().lower() for mc in mots_cles)), None)
+
+        if not t_size_cell and taille_cells:
+            t_size_cell = taille_cells[pos] if pos < len(taille_cells) else taille_cells[0]
+
+        c_cell = couleur_cells[pos] if pos < len(couleur_cells) else (couleur_cells[0] if couleur_cells else None)
+
+        poids = re.search(r'[\d.,]+', p_cell.text).group().replace(',', '.') if p_cell and re.search(r'[\d.,]+', p_cell.text) else ""
+        taille = re.search(r'[\d.,]+', t_size_cell.text).group().replace(',', '.') if t_size_cell and re.search(r'[\d.,]+', t_size_cell.text) else ""
+        couleur = clean_text(c_cell.text).split("(")[0].strip() if c_cell else couleur_defaut
+        if couleur == "Couleur non trouvée":
+            couleur = ""
+
+        resultats.append({
+            "numero_pokedex": num_pokedex or "",
+            "nom": nom_complet,
+            "type1": types[0] if len(types) > 0 else "",
+            "type2": types[1] if len(types) > 1 else "",
+            "generation": generation,
+            "poids_kg": poids,
+            "taille_m": taille,
+            "categorie": categorie,
+            "talent1": normaux[0] if len(normaux) > 0 else "",
+            "talent2": normaux[1] if len(normaux) > 1 else "",
+            "talent_cache": caches[0] if caches else "",
+            "ancien_talent": anciens[0] if anciens else "",
+            "pct_femelle": pct_f,
+            "pct_male": pct_m,
+            "couleur": couleur,
+            "pv": stats.get("PV", ""),
+            "attaque": stats.get("Attaque", ""),
+            "defense": stats.get("Défense", ""),
+            "attaque_speciale": stats.get("Attaque Spéciale", ""),
+            "defense_speciale": stats.get("Défense Spéciale", ""),
+            "vitesse": stats.get("Vitesse", ""),
+            "description": description,
+            "image_url": image_url
+        })
+
+    return resultats
