@@ -31,6 +31,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── data/                # Données extraites au format CSV
 │   │
 │   ├── pokedex_other_pokemon_formes.py
+│   ├── pokedex_regional_formes.csv
 │   ├── pokedex1g.csv
 │   ├── pokedex2g.csv
 │   ├── pokedex3g.csv
@@ -44,6 +45,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── db/                  # Scripts d'insertion en base de données
 │   │
 │   ├── insert_other_pokemon_formes.py
+│   ├── insert_pokemon_regional_forms.py
 │   ├── insert_pokemon1G.py
 │   ├── insert_pokemon2G.py
 │   ├── insert_pokemon3G.py
@@ -60,6 +62,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   │   │
 │   │   ├── __init__.py
 │   │   ├── main_other_pokemon_formes.py
+│   │   ├── main_regional_forms.py
 │   │   ├── main1.py
 │   │   ├── main2.py
 │   │   ├── main3.py
@@ -103,6 +106,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - ✅ **8ème Génération** (88 Pokémon) — *29/12/2026*
 - ✅ **9ème Génération** (88 Pokémon) — *29/12/2026*
 - ✅ **Liste des formes (alternatives) de Pokémon** — *30/12/2026*
+- ✅ **Liste des formes régionals (Alola, Galar, Hisui, Paldea) de Pokémon** — *31/12/2026*
 
 ---
 
