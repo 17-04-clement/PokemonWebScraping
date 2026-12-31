@@ -15,11 +15,11 @@ DB_PORT = os.getenv('DB_PORT')
 def create_pokemon_table(cursor):
 
     # Supprime la table si elle existe
-    cursor.execute("""DROP TABLE IF EXISTS pokemon_other_formes CASCADE""")
+    cursor.execute("""DROP TABLE IF EXISTS pokemon_alternative_forms CASCADE""")
 
     # Crée la nouvelle table
     cursor.execute("""
-        CREATE TABLE pokemon_other_formes (
+        CREATE TABLE pokemon_alternative_forms (
             id SERIAL PRIMARY KEY UNIQUE,
             numero_pokedex INTEGER,
             nom TEXT NOT NULL,
@@ -47,7 +47,7 @@ def create_pokemon_table(cursor):
         )
     """)
 
-    print("✨ Table pokemon_other_formes créée avec succès!")
+    print("✨ Table pokemon_alternative_forms créée avec succès!")
 
 def main(csv_file):
 
@@ -81,7 +81,7 @@ def main(csv_file):
             try:
 
                 cur.execute("""
-                    INSERT INTO pokemon_other_formes (
+                    INSERT INTO pokemon_alternative_forms (
                         numero_pokedex, nom, type1, type2, generation, poids_kg, taille_m, categorie,
                         talent1, talent2, talent_cache, ancien_talent, pct_femelle, pct_male, couleur,
                         pv, attaque, defense, attaque_speciale, defense_speciale, vitesse,
@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
     if len(sys.argv) != 2:
 
-        print("❌ Usage: python insert_other_pokemon_formes.py chemin/vers/pokemon_other_formes.csv")
+        print("❌ Usage: python ./db/insert_pokemon_alternative_forms.py ./data/pokedex_alternative_forms.csv")
 
         sys.exit(1)
 

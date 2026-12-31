@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
     if len(sys.argv) != 2:
 
-        print("❌ Usage: python insert_pokemon3G.py chemin/vers/pokedex3g.csv")
+        print("❌ Usage: python ./db/insert_pokemon3G ./data/pokedex3g.csv")
 
         sys.exit(1)
     

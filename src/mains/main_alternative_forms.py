@@ -11,7 +11,7 @@ POKEMON = ["Morphéo", "Deoxys", "Cheniselle", "Motisma", "Dialga", "Palkia", "A
 
 if __name__ == "__main__":
 
-    with open("./data/pokedex_other_pokemon_formes.csv", mode="w", newline="", encoding="utf-8-sig") as csvfile:
+    with open("./data/pokedex_alternative_forms.csv", mode="w", newline="", encoding="utf-8-sig") as csvfile:
 
         writer = csv.writer(csvfile)
 
