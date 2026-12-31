@@ -31,6 +31,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── data/                # Données extraites au format CSV
 │   │
 │   ├── pokedex_alternative_forms.py
+│   ├── pokedex_mega_evolutions.py
 │   ├── pokedex_regional_formes.csv
 │   ├── pokedex1g.csv
 │   ├── pokedex2g.csv
@@ -45,6 +46,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── db/                  # Scripts d'insertion en base de données
 │   │
 │   ├── insert_pokemon_alternative_forms.py
+│   ├── insert_pokemon_mega_evolutions.py
 │   ├── insert_pokemon_regional_forms.py
 │   ├── insert_pokemon1G.py
 │   ├── insert_pokemon2G.py
@@ -62,6 +64,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   │   │
 │   │   ├── __init__.py
 │   │   ├── main_alternative_forms.py
+│   │   ├── main_mega_evolutions.py
 │   │   ├── main_regional_forms.py
 │   │   ├── main1.py
 │   │   ├── main2.py
@@ -107,6 +110,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - ✅ **9ème Génération** (88 Pokémon) — *29/12/2026*
 - ✅ **Liste des formes (alternatives) de Pokémon** — *30/12/2026*
 - ✅ **Liste des formes régionals (Alola, Galar, Hisui, Paldea) de Pokémon** — *31/12/2026*
+- ✅ **Liste des méga-évolutions de Pokémon** — *31/12/2026*
 
 ---
 
@@ -127,7 +131,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 
 ### Modules natifs (Bibliothèque standard)
 
-* **Manipulation de données** : `csv` (lecture/écriture de fichiers CSV), `re` (expressions régulières).
+* **Manipulation de données** : `csv` (lecture/écriture de fichiers CSV), `re` (expressions régulières), `unquote` (décoder une URL).
 * **Système et exécution** : `os`, `sys`, `time` (gestion des délais/pauses), `random` (génération aléatoire).
 
 ---
@@ -204,11 +208,18 @@ Les fichiers CSV contiennent les colonnes suivantes (dans l'ordre) pour chaque P
 Exécutez les scripts depuis la racine du projet avec l'option `-m` afin que Python résolve correctement les imports internes du package `src` :
 
 ```bash
-python -m src.mains.main1    # Génère les données de la 1G
-python -m src.mains.main2    # Génère les données de la 2G
-python -m src.mains.main3    # Génère les données de la 3G
-python -m src.mains.main4    # Génère les données de la 4G
-python -m src.mains.main5    # Génère les données de la 5G
+python -m src.mains.main1                     # Génère les données de la 1G
+python -m src.mains.main2                     # Génère les données de la 2G
+python -m src.mains.main3                     # Génère les données de la 3G
+python -m src.mains.main4                     # Génère les données de la 4G
+python -m src.mains.main5                     # Génère les données de la 5G
+python -m src.mains.main6                     # Génère les données de la 6G
+python -m src.mains.main7                     # Génère les données de la 7G
+python -m src.mains.main8                     # Génère les données de la 8G
+python -m src.mains.main9                     # Génère les données de la 9G
+python -m src.mains.main_alternative_forms    # Génère les données des formes alternatives de Pokémon
+python -m src.mains.main_mega_evolutions      # Génère les données des méga-évolution de Pokémon
+python -m src.mains.main_regional_forms       # Génère les données des formes régionales de Pokémon
 ```
 
 ### 2. Insérer les données dans PostgreSQL
@@ -221,6 +232,13 @@ python db/insert_pokemon2G.py data/pokedex2g.csv
 python db/insert_pokemon3G.py data/pokedex3g.csv
 python db/insert_pokemon4G.py data/pokedex4g.csv
 python db/insert_pokemon5G.py data/pokedex5g.csv
+python db/insert_pokemon1G.py data/pokedex6g.csv
+python db/insert_pokemon2G.py data/pokedex7g.csv
+python db/insert_pokemon3G.py data/pokedex8g.csv
+python db/insert_pokemon4G.py data/pokedex9g.csv
+python .\db\insert_pokemon_alternative_forms.py ./data/pokedex_alternative_forms.csv
+python .\db\insert_pokemon_mega_evolutions.py ./data/pokedex_mega_evolutions.csv
+python .\db\insert_pokemon_regional_forms.py ./data/pokedex_regional_forms.csv
 ```
 
 > ⚠️ **Important** :
