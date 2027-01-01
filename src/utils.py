@@ -347,13 +347,13 @@ def extract_gender(soup):
 
 def extract_color(soup):
 
-    # Chercher la couleur du Pokémon
     if not soup:
         return "Couleur non trouvée"
 
-    lignes = soup.find_all('tr')
+    COULEURS_VALIDES = ["Blanc", "Bleu", "Brun", "Gris", "Jaune", "Noir", "Rose", "Rouge", "Vert", "Violet"]
+    FORMES_BASE_COULEUR = ["cape plante", "forme normale", "style flamenco", "masque turquoise", "mâle", "forme diurne", "forme 50 %", "forme parade"]
 
-    for ligne in lignes:
+    for ligne in soup.find_all('tr'):
 
         header = ligne.find('th')
 
@@ -362,7 +362,16 @@ def extract_color(soup):
             td = ligne.find('td')
 
             if td:
-                return clean_text(td.text).split("(")[0].strip()
+
+                txt = clean_text(td.get_text(" "))
+                # Cherche si une mention spécifique à la forme de base existe (ex: "Vert (Cape Plante, depuis la 7G)")
+                trouvee = ""
+                for m in re.finditer(r'(' + '|'.join(COULEURS_VALIDES) + r')\s*\(([^)]+)\)', txt, flags=re.IGNORECASE):
+
+                    if any(fb in m.group(2).lower() for fb in FORMES_BASE_COULEUR):
+                        trouvee = m.group(1).capitalize()
+
+                return trouvee if trouvee else txt.split("(")[0].strip()
 
     return "Couleur non trouvée"
 
@@ -673,7 +682,10 @@ def extract_alternative_forms(soup, page_name):
             formes_decouvertes.append((f_clean, ""))
 
     resultats = []
-    STOP_WORDS = {"forme", "style", "masque", "motisma", "cape", "variété", "taille", "motif", "mode", "de", "du", "la", "le", "cheniselle"}
+    STOP_WORDS = {
+        "forme", "style", "masque", "motisma", "cape", "variété", "taille",
+        "motif", "mode", "noyau", "de", "du", "la", "le", "cheniselle"
+    }
 
     for idx_forme, (nom_forme, image_url) in enumerate(formes_decouvertes):
 
@@ -688,7 +700,7 @@ def extract_alternative_forms(soup, page_name):
         else:
             nom_complet = f"{nom_base} ({nom_forme})"
 
-        mots_cles = [m for m in nom_forme.lower().split() if m not in STOP_WORDS]
+        mots_cles = [m.strip("()") for m in nom_forme.lower().split() if m.strip("()") not in STOP_WORDS]
 
         # A. Tableau de stats le plus récent correspondant à cette forme
         stats = formes_stats[0]["stats"] if formes_stats else {}
@@ -804,9 +816,18 @@ def extract_alternative_forms(soup, page_name):
 
         poids = re.search(r'[\d.,]+', p_cell.text).group().replace(',', '.') if p_cell and re.search(r'[\d.,]+', p_cell.text) else ""
         taille = re.search(r'[\d.,]+', t_size_cell.text).group().replace(',', '.') if t_size_cell and re.search(r'[\d.,]+', t_size_cell.text) else ""
-        couleur = clean_text(c_cell.text).split("(")[0].strip() if c_cell else couleur_defaut
-        if couleur == "Couleur non trouvée":
-            couleur = ""
+        couleur = couleur_defaut
+        if c_cell:
+            COULEURS_VALIDES = ["Blanc", "Bleu", "Brun", "Gris", "Jaune", "Noir", "Rose", "Rouge", "Vert", "Violet"]
+            txt_c = clean_text(c_cell.get_text(" "))
+            trouvee = ""
+            # Cherche "Couleur (Forme ...)" dans la cellule (en prenant la mention la plus récente)
+            for m in re.finditer(r'(' + '|'.join(COULEURS_VALIDES) + r')\s*\(([^)]+)\)', txt_c, flags=re.IGNORECASE):
+                if any(mc in m.group(2).lower() for mc in mots_cles):
+                    trouvee = m.group(1).capitalize()
+            couleur = trouvee if trouvee else txt_c.split("(")[0].strip()
+        if couleur == "Couleur non trouvée" or "(" in couleur or ")" in couleur:
+            couleur = couleur_defaut
 
         resultats.append({
             "numero_pokedex": num_pokedex or "",
