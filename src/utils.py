@@ -1,9 +1,12 @@
-import requests
-from bs4 import BeautifulSoup
+import os
 import time
 import random
 import re
+import csv
+import requests
+from bs4 import BeautifulSoup
 from urllib.parse import unquote
+from src.pokemon_lists import CSV_SOURCES
 
 HEADERS = {
     "User-Agent": (
@@ -17,6 +20,15 @@ TYPES_POKEMON = [
     "Insecte", "Normal", "Plante", "Poison", "Psy", "Roche", "Sol",
     "Spectre", "Ténèbres", "Vol"
 ]
+
+CSV_COLUMNS = [
+    "numero_pokedex", "nom", "type1", "type2", "generation", "poids_kg", "taille_m", "categorie",
+    "talent1", "talent2", "talent_cache", "ancien_talent", "pct_femelle", "pct_male", "couleur",
+    "pv", "attaque", "defense", "attaque_speciale", "defense_speciale", "vitesse",
+    "description", "image_url"
+]
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def clean_text(text):
 
@@ -95,7 +107,6 @@ def extract_generation(soup):
         "première": 1,
         "deuxième": 2,
         "troisième": 3,
-        "quatrième": 4,
         "quatrième": 4,
         "cinquième": 5,
         "sixième": 6,
@@ -493,6 +504,84 @@ def clean_forme_name(raw_title):
     return title
 
 
+def extract_standard_pokemon(soup, page_name):
+
+    """Extrait et nettoie un Pokémon standard (1G-9G, formes régionales, Méga-Évolutions) sous forme de dictionnaire."""
+
+    if not soup:
+        return None
+
+    num_pokedex = extract_pokedex_number(soup)
+    weight = extract_weight(soup)
+    height = extract_height(soup)
+    genre = extract_gender(soup)
+    color = extract_color(soup)
+    category = extract_category(soup)
+    description = extract_description(soup)
+    generation = extract_generation(soup)
+    image_url = extract_image_url(soup)
+    types = extract_types(soup)
+    talent = extract_talents(soup)
+    _, stats = extract_base_stats(soup)
+
+    if not stats:
+        return None
+
+    nom_clean = page_name.replace("_", " ")
+
+    # Types
+    t1 = types[0].split(",")[0].strip() if types else ""
+    t2 = types[1].split(",")[0].strip() if len(types) > 1 else ""
+
+    # Génération, Poids et Taille en nombres purs
+    gen_num = re.search(r'\d+', str(generation))
+    gen_clean = int(gen_num.group()) if gen_num else ""
+    w_clean = weight.lower().replace("kg", "").replace(",", ".").strip() if weight and re.search(r'\d', weight) else ""
+    h_clean = height.lower().replace("m", "").replace(",", ".").strip() if height and re.search(r'\d', height) else ""
+
+    # Talents
+    normaux = [t.strip() for t in (talent or []) if "(talent caché)" not in t.lower() and "(ancien talent)" not in t.lower()]
+    caches = [t[:t.lower().find("(talent caché)")].strip() for t in (talent or []) if "(talent caché)" in t.lower()]
+    anciens = [t[:t.lower().find("(ancien talent)")].strip() for t in (talent or []) if "(ancien talent)" in t.lower()]
+
+    # Genre (pourcentages femelle / mâle)
+    pct_f, pct_m = "", ""
+    if genre and "asexué" not in genre.lower() and "non trouvé" not in genre.lower():
+        mf = re.search(r'([\d.,]+)\s*%\s*femelle', genre.lower())
+        mm = re.search(r'([\d.,]+)\s*%\s*m[âa]le', genre.lower())
+        if mf or mm:
+            pct_f = float(mf.group(1).replace(",", ".")) if mf else 0.0
+            pct_m = float(mm.group(1).replace(",", ".")) if mm else 0.0
+
+    s = stats[0]["stats"]
+
+    return {
+        "numero_pokedex": num_pokedex or "",
+        "nom": nom_clean,
+        "type1": t1,
+        "type2": t2,
+        "generation": gen_clean,
+        "poids_kg": w_clean,
+        "taille_m": h_clean,
+        "categorie": category or "",
+        "talent1": normaux[0] if len(normaux) > 0 else "",
+        "talent2": normaux[1] if len(normaux) > 1 else "",
+        "talent_cache": caches[0] if caches else "",
+        "ancien_talent": anciens[0] if anciens else "",
+        "pct_femelle": pct_f,
+        "pct_male": pct_m,
+        "couleur": "" if color == "Couleur non trouvée" else (color or ""),
+        "pv": s.get("PV", ""),
+        "attaque": s.get("Attaque", ""),
+        "defense": s.get("Défense", ""),
+        "attaque_speciale": s.get("Attaque Spéciale", ""),
+        "defense_speciale": s.get("Défense Spéciale", ""),
+        "vitesse": s.get("Vitesse", ""),
+        "description": description or "",
+        "image_url": image_url or ""
+    }
+
+
 def extract_alternative_forms(soup, page_name):
 
     if not soup:
@@ -856,3 +945,112 @@ def extract_alternative_forms(soup, page_name):
         })
 
     return resultats
+
+
+def extract_gigamax_pokemon(soup, page_name):
+
+    """Réutilise extract_standard_pokemon pour la base et complète uniquement les spécificités Gigamax."""
+    if not soup:
+        return []
+
+    nom_espece = page_name.replace("_Gigamax", "").replace("_Infinimax", "")
+    soup_base = get_page_soup(nom_espece)
+
+    # 1. Extraction de base depuis l'espèce d'origine (garantit stats, talents, genre, numéro)
+    base = extract_standard_pokemon(soup_base, page_name)
+    if not base:
+        return []
+
+    # 2. Surcharge uniquement les champs propres à la page Gigamax (taille, description, image, stats si Infinimax)
+    height = extract_height(soup)
+    h_match = re.search(r'[\d.,]+', str(height)) if height else None
+
+    base["generation"] = 8
+    base["poids_kg"] = ""
+    base["taille_m"] = h_match.group().replace(",", ".") if h_match else base["taille_m"]
+    base["description"] = extract_description(soup) or base["description"]
+    base["image_url"] = extract_image_url(soup) or base["image_url"]
+
+    _, stats_gmax = extract_base_stats(soup)
+    if stats_gmax:
+        s = stats_gmax[0]["stats"]
+        for k_csv, k_stat in [("pv", "PV"), ("attaque", "Attaque"), ("defense", "Défense"),
+                              ("attaque_speciale", "Attaque Spéciale"), ("defense_speciale", "Défense Spéciale"), ("vitesse", "Vitesse")]:
+            base[k_csv] = s.get(k_stat, base[k_csv])
+
+    # 3. Cas particulier de Shifours Gigamax (2 styles)
+    if page_name == "Shifours_Gigamax":
+
+        img_pf, img_mp = base["image_url"], ""
+
+        for img in soup.find_all("img", src=True):
+
+            src = img["src"]
+
+            if "/images/thumb/" in src:
+
+                url = re.sub(r'/\d+px-', '/250px-', ("https:" + src) if src.startswith("//") else ("https://pokepedia.fr" + src))
+
+                if "Mille_Poings" in src:
+                    img_mp = url
+                elif "Poing_Final" in src:
+                    img_pf = url
+
+        s1 = {**base, "nom": "Shifours Gigamax (Style Poing Final)", "type1": "Combat", "type2": "Ténèbres", "taille_m": "29.0", "image_url": img_pf}
+        s2 = {**base, "nom": "Shifours Gigamax (Style Mille Poings)", "type1": "Combat", "type2": "Eau", "taille_m": "26.0", "image_url": img_mp or img_pf}
+        
+        return [s1, s2]
+
+    return [base]
+
+
+def save_to_csv(filepath, rows):
+
+    """Sauvegarde une liste de dictionnaires Pokémon dans un fichier CSV UTF-8."""
+
+    # Si un chemin relatif comme "./data/pokedex1g.csv" est passé, le rattache toujours à la racine du projet
+    if not os.path.isabs(filepath):
+        filepath = os.path.join(PROJECT_ROOT, filepath.lstrip("./\\"))
+
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+
+    with open(filepath, mode="w", newline="", encoding="utf-8-sig") as csvfile:
+
+        writer = csv.writer(csvfile)
+        writer.writerow(CSV_COLUMNS)
+
+        for row in rows:
+            writer.writerow([row.get(col, "") for col in CSV_COLUMNS])
+
+
+def export_merged_csv(output_relative_path="data/pokedex_complet.csv"):
+
+    output_path = os.path.join(PROJECT_ROOT, output_relative_path)
+    colonnes_completes = ["numero_pokedex", "nom", "categorie_forme"] + CSV_COLUMNS[2:]
+    total_rows = 0
+
+    with open(output_path, mode="w", newline="", encoding="utf-8-sig") as out_file:
+
+        writer = csv.writer(out_file)
+        writer.writerow(colonnes_completes)
+
+        for csv_path, categorie_forme in CSV_SOURCES:
+
+            full_path = os.path.join(PROJECT_ROOT, csv_path)
+
+            if not os.path.exists(full_path):
+                continue
+
+            with open(full_path, mode="r", encoding="utf-8-sig") as in_file:
+
+                reader = csv.DictReader(in_file)
+
+                for row in reader:
+
+                    row["categorie_forme"] = categorie_forme
+
+                    writer.writerow([row.get(col, "") for col in colonnes_completes])
+
+                    total_rows += 1
+
+    print(f"📦 Fichier unifié généré : {output_relative_path} ({total_rows} lignes)")

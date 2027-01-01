@@ -9,6 +9,8 @@
 Bienvenue dans mon projet personnel autour des Pokémon !  
 Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base de données**, du **scraping**, et surtout… de la **passion**. 😎
 
+Le projet extrait automatiquement l'ensemble des **Pokémon et autre formes** (1288 actuellement dans ce projet) depuis **Poképédia** (générations 1G à 9G, formes alternatives, régionales, Méga-Évolutions et Gigamax), les nettoie en fichiers CSV normalisés, puis les centralise dans une table unique **PostgreSQL** ainsi que dans un fichier CSV consolidé (pokedex_complet.csv).
+
 ---
 
 ## 📋 Prérequis
@@ -23,17 +25,12 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ## 📁 Arborescence du projet
 
 ```text
-📁 PokemonWebScraping
+PokemonWebScraping/
 │
-├── .venv/               # Environnement virtuel (ignoré par Git)
-├── .vscode/             # Configuration éditeur (ignoré par Git)
+├── .venv/                           # Environnement virtuel (ignoré par Git)
+├── .vscode/                         # Configuration éditeur (ignoré par Git)
 │
-├── data/                # Données extraites au format CSV
-│   │
-│   ├── pokedex_alternative_forms.py
-│   ├── pokedex_gigamax_forms.py
-│   ├── pokedex_mega_evolutions.py
-│   ├── pokedex_regional_formes.csv
+├── data/                            # Données extraites au format CSV (13 fichiers)
 │   ├── pokedex1g.csv
 │   ├── pokedex2g.csv
 │   ├── pokedex3g.csv
@@ -42,50 +39,28 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   ├── pokedex6g.csv
 │   ├── pokedex7g.csv
 │   ├── pokedex8g.csv
-│   └── pokedex9g.csv
+│   ├── pokedex9g.csv
+│   ├── pokedex_alternative_forms.csv
+│   ├── pokedex_gigamax_forms.csv
+│   ├── pokedex_mega_evolutions.csv
+│   ├── pokedex_regional_forms.csv
+│   └── pokedex_complet.csv          # CSV complet (1288 entrées)
 │
-├── db/                  # Scripts d'insertion en base de données
-│   │
-│   ├── insert_pokemon_alternative_forms.py
-│   ├── insert_pokemon_gigamax_forms.py
-│   ├── insert_pokemon_mega_evolutions.py
-│   ├── insert_pokemon_regional_forms.py
-│   ├── insert_pokemon1G.py
-│   ├── insert_pokemon2G.py
-│   ├── insert_pokemon3G.py
-│   ├── insert_pokemon4G.py
-│   ├── insert_pokemon5G.py
-│   ├── insert_pokemon6G.py
-│   ├── insert_pokemon7G.py
-│   ├── insert_pokemon8G.py
-│   └── insert_pokemon9G.py
-│
-├── src/                 # Code source du scraper
-│   │
-│   ├── mains/
-│   │   │
-│   │   ├── __init__.py
-│   │   ├── main_alternative_forms.py
-│   │   ├── main_gigamax_forms.py
-│   │   ├── main_mega_evolutions.py
-│   │   ├── main_regional_forms.py
-│   │   ├── main1.py
-│   │   ├── main2.py
-│   │   ├── main3.py
-│   │   ├── main4.py
-│   │   ├── main5.py
-│   │   ├── main6.py
-│   │   ├── main7.py
-│   │   ├── main8.py
-│   │   └── main9.py
-│   │
+├── db/                              # Gestion de la base PostgreSQL
 │   ├── __init__.py
-│   └── utils.py
+│   ├── database.py                  # Création de la table unique 'pokemon' et insertion
+│   └── insert_all.py                # Importation automatique des 13 CSV en base
 │
-├── .env                 # Variables d'environnement (ignoré par Git)
+├── src/                             # Code source du scraper
+│   ├── __init__.py
+│   ├── pokemon_lists.py             # Listes centralisées des 1 287 Pokémon et formes
+│   └── utils.py                     # Fonctions d'extraction HTML, nettoyage et export CSV
+│
+├── main.py                          # Point d'entrée unique (Scraping + Base de données)
+├── .env                             # Variables d'environnement (ignoré par Git)
 ├── .env.example
 ├── .gitignore
-├── docker-compose.yml   # Orchestration PostgreSQL + pgAdmin
+├── docker-compose.yml               # Orchestration PostgreSQL + pgAdmin
 ├── LICENSE
 ├── README.md
 └── requirements.txt
@@ -96,25 +71,26 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ## 🧪 Objectifs du projet
 
 - Récupérer les informations des Pokémon via **web scraping** (depuis Poképédia).
-- Structurer les données sous forme de fichiers CSV.
-- Insérer ces données dans une **base PostgreSQL** (via Docker).
-- Créer un socle de données exploitable pour faire de l'exploration de données (Data Analysis / Big Data).
+- Normaliser les données sous forme de **13 fichiers CSV** partageant strictement les mêmes **23 colonnes**, plus un fichier global pokedex_complet.csv (**1 288 entrées**).
+- Centraliser les **1 288 entrées** dans une **table PostgreSQL unique (pokemon)** différenciée par categorie_forme (Normal, Alternative, Régionale, Méga-Évolution, Gigamax).
+- Disposer d'un socle relationnel propre pour l'analyse de données (SQL, Data Analysis / Data Engineering).
 
 ### 📅 Avancement (Mises à jour)
 
-- ✅ **1ère Génération** (151 Pokémon) — *01/05/2025*
-- ✅ **2ème Génération** (100 Pokémon) — *01/09/2025*
-- ✅ **3ème Génération** (135 Pokémon) — *01/11/2025*
-- ✅ **4ème Génération** (107 Pokémon) — *28/12/2026*
-- ✅ **5ème Génération** (156 Pokémon) — *28/12/2026*
-- ✅ **6ème Génération** (72 Pokémon) — *28/12/2026*
-- ✅ **7ème Génération** (88 Pokémon) — *29/12/2026*
-- ✅ **8ème Génération** (88 Pokémon) — *29/12/2026*
-- ✅ **9ème Génération** (88 Pokémon) — *29/12/2026*
-- ✅ **Liste des formes (alternatives) de Pokémon** — *30/12/2026*
-- ✅ **Liste des formes régionals (Alola, Galar, Hisui, Paldea) de Pokémon** — *31/12/2026*
-- ✅ **Liste des méga-évolutions de Pokémon** — *31/12/2026*
-- ✅ **Liste des formes gigamax de Pokémon** — *01/01/2027*
+- ✅ **1ère Génération** (151 Pokémon) — 01/05/2025
+- ✅ **2ème Génération** (100 Pokémon) — 01/09/2025
+- ✅ **3ème Génération** (135 Pokémon) — 01/11/2025
+- ✅ **4ème Génération** (107 Pokémon) — 28/12/2026
+- ✅ **5ème Génération** (156 Pokémon) — 28/12/2026
+- ✅ **6ème Génération** (72 Pokémon) — 28/12/2026
+- ✅ **7ème Génération** (88 Pokémon) — 29/12/2026
+- ✅ **8ème Génération** (96 Pokémon) — 29/12/2026
+- ✅ **9ème Génération** (120 Pokémon) — 29/12/2026
+- ✅ **Formes alternatives** (79 formes : Morphéo, Deoxys, Motisma, Arceus, Silvallié, Météno, Ogerpon, Terapagos...) — *30/12/2026*
+- ✅ **Formes régionales** (55 formes : Alola, Galar, Hisui, Paldea) — *31/12/2026*
+- ✅ **Méga-Évolutions & Primo-Résurgences** (95 formes : Kalos, Hoenn & Légendes Pokémon : Z-A) — *31/12/2026*
+- ✅ **Formes Gigamax & Infinimax** (34 formes) — *1/01/2027*
+- ✅ **Fichier CSV unifié (pokedex_complet.csv) & table PostgreSQL** unique (1 288 entrées) — 01/01/2027
 
 ---
 
@@ -135,8 +111,8 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 
 ### Modules natifs (Bibliothèque standard)
 
-* **Manipulation de données** : `csv` (lecture/écriture de fichiers CSV), `re` (expressions régulières), `unquote` (décoder une URL).
-* **Système et exécution** : `os`, `sys`, `time` (gestion des délais/pauses), `random` (génération aléatoire).
+* **Manipulation de données** : `csv`, `re`, `urllib.parse.unquote`.
+* **Système et exécution** : `os`, `argparse`, `time`, `random`.
 
 ---
 
@@ -197,54 +173,46 @@ Les fichiers CSV contiennent les colonnes suivantes (dans l'ordre) pour chaque P
 12. **Description** (`description`)
 13. **Image du Pokémon** (`image_url`)
 
+Dans PostgreSQL (table pokemon) ainsi que dans pokedex_complet.csv, la colonne categorie_forme (Normal, Alternative, Régionale, Méga-Évolution, Gigamax) est ajoutée juste après nom (et PostgreSQL génère automatiquement un identifiant unique id).
+
 ### Exemple de ligne du fichier CSV
 
 ```csv
-25,Pikachu,Électrik,,1,6.0,0.4,Pokémon Souris,Statik,,Paratonnerre,,50.0,50.0,Jaune,35,55,40,50,50,90,"Pikachu (anglais : Pikachu ; japonais : ピカチュウ Pikachu) est un Pokémon Souris de type Électrik apparu dès la première génération. En tant que partenaire de Sacha, héros du dessin animé tiré du jeu, il est le plus célèbre des Pokémon et la mascotte officielle de la licence.",https://www.pokepedia.fr/images/thumb/e/e7/Pikachu-RFVF.png/250px-Pikachu-RFVF.png
+25,Pikachu,Électrik,,1,6.0,0.4,Pokémon Souris,Statik,,Paratonnerre,,50.0,50.0,Jaune,35,55,40,50,50,90,"Pikachu (anglais : Pikachu ; japonais : ピカチュウ Pikachu) est un Pokémon Souris de type Électrik apparu dès la première génération. En tant que partenaire de Sacha, héros du dessin animé tiré du jeu, il est le plus célèbre des Pokémon et la mascotte officielle de la licence.",https://pokepedia.fr/images/thumb/e/e7/Pikachu-RFVF.png/250px-Pikachu-RFVF.png
 ```
 
 ---
 
 ## 🚀 Comment lancer le projet
 
-### 1. Générer les fichiers CSV
+Toutes les opérations se pilotent directement depuis la racine du projet via **main.py** :
 
-Exécutez les scripts depuis la racine du projet avec l'option `-m` afin que Python résolve correctement les imports internes du package `src` :
+### 1. Exécuter tout le pipeline (Scraping complet + Insertion PostgreSQL)
 
 ```bash
-python -m src.mains.main1                     # Génère les données de la 1G
-python -m src.mains.main2                     # Génère les données de la 2G
-python -m src.mains.main3                     # Génère les données de la 3G
-python -m src.mains.main4                     # Génère les données de la 4G
-python -m src.mains.main5                     # Génère les données de la 5G
-python -m src.mains.main6                     # Génère les données de la 6G
-python -m src.mains.main7                     # Génère les données de la 7G
-python -m src.mains.main8                     # Génère les données de la 8G
-python -m src.mains.main9                     # Génère les données de la 9G
-python -m src.mains.main_alternative_forms    # Génère les données des formes alternatives de Pokémon
-python -m src.mains.main_gigamax_forms        # Génère les données des formes gigamax de Pokémon
-python -m src.mains.main_mega_evolutions      # Génère les données des méga-évolution de Pokémon
-python -m src.mains.main_regional_forms       # Génère les données des formes régionales de Pokémon
+python main.py
 ```
 
-### 2. Insérer les données dans PostgreSQL
+> ⚠️ **Important** : Ceci prend assez de temps à se faire... (40-50 minutes) mais c'est le prix de la politesse envers les serveurs de Poképédia !
 
-Assurez-vous que les conteneurs Docker sont démarrés, puis lancez les scripts autonomes depuis la racine du projet (situés dans `db/`) :
+### 2. Importer uniquement les CSV existants dans PostgreSQL
 
 ```bash
-python ./db/insert_pokemon1G.py data/pokedex1g.csv
-python ./db/insert_pokemon2G.py data/pokedex2g.csv
-python ./db/insert_pokemon3G.py data/pokedex3g.csv
-python ./db/insert_pokemon4G.py data/pokedex4g.csv
-python ./db/insert_pokemon5G.py data/pokedex5g.csv
-python ./db/insert_pokemon1G.py data/pokedex6g.csv
-python ./db/insert_pokemon2G.py data/pokedex7g.csv
-python ./db/insert_pokemon3G.py data/pokedex8g.csv
-python ./db/insert_pokemon4G.py data/pokedex9g.csv
-python ./db/insert_pokemon_alternative_forms.py ./data/pokedex_alternative_forms.csv
-python ./db/insert_pokemon_gigamax_forms.py ./data/pokedex_gigamax_forms.csv
-python ./db/insert_pokemon_mega_evolutions.py ./data/pokedex_mega_evolutions.csv
-python ./db/insert_pokemon_regional_forms.py ./data/pokedex_regional_forms.csv
+python main.py --db
+```
+
+### 3. Lancer uniquement le scraping vers CSV
+
+```bash
+python main.py --scrape
+```
+
+### 4. Re-scraper uniquement certaines catégories ciblées
+
+Clés disponibles : 1g, 2g, 3g, 4g, 5g, 6g, 7g, 8g, 9g, alternative, regional, mega, gigamax.
+
+```bash
+python main.py --only 4g gigamax  # Ici par exemple on scrape que les pokémon de la 4g et les formes pokémon Gigamax.
 ```
 
 > ⚠️ **Important** :
@@ -256,6 +224,7 @@ python ./db/insert_pokemon_regional_forms.py ./data/pokedex_regional_forms.csv
 ## 👥 Contribution
 
 Les contributions sont les bienvenues ! N'hésitez pas à :
+
 1. **Fork** le projet
 2. Créer une branche pour votre fonctionnalité (`git checkout -b feature/ma-fonctionnalite`)
 3. **Commit** vos changements (`git commit -m 'Ajout de la 1G'`)
@@ -267,7 +236,7 @@ Les contributions sont les bienvenues ! N'hésitez pas à :
 ## 💼 Notes
 
 Les données collectées proviennent de [Poképédia](https://www.pokepedia.fr/).  
-Ce projet est uniquement éducatif et destiné à l'exploration de données ; il ne vise aucune exploitation commerciale.
+Ce projet est uniquement éducatif, personnel et destiné à l'exploration de données ; il ne vise aucune exploitation commerciale.
 
 ---
 
