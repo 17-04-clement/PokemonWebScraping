@@ -31,6 +31,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── data/                # Données extraites au format CSV
 │   │
 │   ├── pokedex_alternative_forms.py
+│   ├── pokedex_gigamax_forms.py
 │   ├── pokedex_mega_evolutions.py
 │   ├── pokedex_regional_formes.csv
 │   ├── pokedex1g.csv
@@ -46,6 +47,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 ├── db/                  # Scripts d'insertion en base de données
 │   │
 │   ├── insert_pokemon_alternative_forms.py
+│   ├── insert_pokemon_gigamax_forms.py
 │   ├── insert_pokemon_mega_evolutions.py
 │   ├── insert_pokemon_regional_forms.py
 │   ├── insert_pokemon1G.py
@@ -64,6 +66,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 │   │   │
 │   │   ├── __init__.py
 │   │   ├── main_alternative_forms.py
+│   │   ├── main_gigamax_forms.py
 │   │   ├── main_mega_evolutions.py
 │   │   ├── main_regional_forms.py
 │   │   ├── main1.py
@@ -111,6 +114,7 @@ Ici, pas de combat d'arène (quoique...), mais de la **donnée**, de la **base d
 - ✅ **Liste des formes (alternatives) de Pokémon** — *30/12/2026*
 - ✅ **Liste des formes régionals (Alola, Galar, Hisui, Paldea) de Pokémon** — *31/12/2026*
 - ✅ **Liste des méga-évolutions de Pokémon** — *31/12/2026*
+- ✅ **Liste des formes gigamax de Pokémon** — *01/01/2027*
 
 ---
 
@@ -218,27 +222,29 @@ python -m src.mains.main7                     # Génère les données de la 7G
 python -m src.mains.main8                     # Génère les données de la 8G
 python -m src.mains.main9                     # Génère les données de la 9G
 python -m src.mains.main_alternative_forms    # Génère les données des formes alternatives de Pokémon
+python -m src.mains.main_gigamax_forms        # Génère les données des formes gigamax de Pokémon
 python -m src.mains.main_mega_evolutions      # Génère les données des méga-évolution de Pokémon
 python -m src.mains.main_regional_forms       # Génère les données des formes régionales de Pokémon
 ```
 
 ### 2. Insérer les données dans PostgreSQL
 
-Assurez-vous que les conteneurs Docker sont démarrés, puis lancez les scripts autonomes situés dans `db/` :
+Assurez-vous que les conteneurs Docker sont démarrés, puis lancez les scripts autonomes depuis la racine du projet (situés dans `db/`) :
 
 ```bash
-python db/insert_pokemon1G.py data/pokedex1g.csv
-python db/insert_pokemon2G.py data/pokedex2g.csv
-python db/insert_pokemon3G.py data/pokedex3g.csv
-python db/insert_pokemon4G.py data/pokedex4g.csv
-python db/insert_pokemon5G.py data/pokedex5g.csv
-python db/insert_pokemon1G.py data/pokedex6g.csv
-python db/insert_pokemon2G.py data/pokedex7g.csv
-python db/insert_pokemon3G.py data/pokedex8g.csv
-python db/insert_pokemon4G.py data/pokedex9g.csv
-python .\db\insert_pokemon_alternative_forms.py ./data/pokedex_alternative_forms.csv
-python .\db\insert_pokemon_mega_evolutions.py ./data/pokedex_mega_evolutions.csv
-python .\db\insert_pokemon_regional_forms.py ./data/pokedex_regional_forms.csv
+python ./db/insert_pokemon1G.py data/pokedex1g.csv
+python ./db/insert_pokemon2G.py data/pokedex2g.csv
+python ./db/insert_pokemon3G.py data/pokedex3g.csv
+python ./db/insert_pokemon4G.py data/pokedex4g.csv
+python ./db/insert_pokemon5G.py data/pokedex5g.csv
+python ./db/insert_pokemon1G.py data/pokedex6g.csv
+python ./db/insert_pokemon2G.py data/pokedex7g.csv
+python ./db/insert_pokemon3G.py data/pokedex8g.csv
+python ./db/insert_pokemon4G.py data/pokedex9g.csv
+python ./db/insert_pokemon_alternative_forms.py ./data/pokedex_alternative_forms.csv
+python ./db/insert_pokemon_gigamax_forms.py ./data/pokedex_gigamax_forms.csv
+python ./db/insert_pokemon_mega_evolutions.py ./data/pokedex_mega_evolutions.csv
+python ./db/insert_pokemon_regional_forms.py ./data/pokedex_regional_forms.csv
 ```
 
 > ⚠️ **Important** :
